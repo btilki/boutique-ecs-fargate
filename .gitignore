@@ -1,0 +1,16 @@
+.DS_Store
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+.idea/
+.vscode/
+node_modules/
