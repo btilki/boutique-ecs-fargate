@@ -24,7 +24,7 @@ Derived from `project-context.md`. Requirements only — no architecture rewrite
 | Security | Task execution role ≠ task role; least-privilege IAM; SG: ALB→frontend, Service Connect between services; GHA→AWS OIDC (repo+branch pin), no static keys; ECR scan-on-push + Trivy fail on critical; Checkov/tfsec on Terraform; non-root / read-only root FS where images allow |
 | Observability | CloudWatch-first (logs, metrics, alarms); tracing optional (ADOT/X-Ray); light browse availability SLO with cross-link to boutique-gke-sre |
 | Maintainability | Terraform modules; ADRs for Fargate-not-EC2, CI-deploys-unlike-eks, Service Connect, blue/green-native-vs-CodeDeploy; docs/setup topics; teardown runbook |
-| Cost | Short live window (days–2 weeks) then destroy; desiredCount=1; small tasks (0.25–0.5 vCPU); log retention **365d** (not 7d — post-teardown debugging needs weeks of history; Checkov CKV_AWS_338); single NAT (or later endpoint/NAT-less experiment); Fargate Spot for stateless where safe; README monthly cost band |
+| Cost | Short live window (days–2 weeks) then destroy; desiredCount=1; small tasks (0.25–0.5 vCPU); log retention **365d** (not 7d — post-teardown debugging needs weeks of history; Checkov CKV_AWS_338); single NAT (or later endpoint/NAT-less experiment); Fargate Spot for stateless where safe; monthly € ceiling still an open question |
 | Availability | Multi-AZ public ALB; private Fargate tasks; blue/green proof on selected service — not multi-region |
 
 ## Hard rules

@@ -15,7 +15,7 @@ Related: [getting started](../getting-started.md) · [implementation plan](../im
 | Source | Planning catalog in [implementation-plan.md](../implementation-plan.md) |
 | Inventory | Required Files Inventory in the same plan — **reused; no delta in Phase A** |
 | Topic count | **14** (01–14) |
-| Optional out of catalog | Full 11 Boutique services, cosign, ElastiCache, ADOT/X-Ray — only if you expand this catalog later with explicit approval |
+| Optional out of catalog | Cosign, ElastiCache, ADOT/X-Ray — stretch only with explicit approval (lived `ref` already ran all 11 Boutique services) |
 
 Catalog **frozen** (Phase A approved 2026-12-06). Phase B authors one topic body at a time.
 

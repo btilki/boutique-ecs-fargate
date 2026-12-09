@@ -1,6 +1,6 @@
 # Getting started
 
-This page is the short path to **rebuild** the platform. After the reference run is torn down, you create AWS resources again. System map: [architecture](../architecture.md).
+This page is the short path to **rebuild** the platform. After the reference run is torn down, you create AWS resources again. System map: [architecture](../architecture.md). Controls: [security](../security.md).
 
 **Full steps:** follow [`docs/guides/setup/`](setup/README.md) topics **01 → 14**. Each topic explains any manual Console/GitHub/DNS steps in place. This page stays an overview.
 
@@ -11,11 +11,11 @@ Phase story (not a rebuild guide): [implementation plan](implementation-plan.md)
 | Need | Notes |
 |------|--------|
 | AWS account | Default region: `eu-central-1` |
-| CLI tools | Terraform ≥ 1.9, AWS CLI 2.x, Docker (for image workflows) — exact pins `TBD (look up)` in setup 01 |
+| CLI tools | Terraform ≥ 1.9, AWS CLI 2.x, Docker — versions in [setup 01](setup/01-prerequisites.md) |
 | GitHub repo | Actions + OIDC to AWS (no long-lived keys) |
-| Local checks | Root `Makefile` targets when present (`make help` / fmt / validate) |
+| Local checks | `make test` · `make checkov` when Checkov is installed — [`tests/README.md`](../../tests/README.md) |
 
-## Bootstrap order (planned)
+## Bootstrap order
 
 1. [01 Prerequisites](setup/01-prerequisites.md)
 2. [02 Repo foundation](setup/02-repo-foundation.md)
@@ -32,7 +32,7 @@ Phase story (not a rebuild guide): [implementation plan](implementation-plan.md)
 13. [13 Readiness + proof](setup/13-readiness-proof.md)
 14. [14 Teardown](setup/14-teardown.md)
 
-Index: [setup/README.md](setup/README.md) *(authored in Setup A)*. Main contrast with EKS GitOps: [ADR-0002](../adr/0002-ci-deploys-unlike-eks-gitops.md).
+Index: [setup/README.md](setup/README.md). Main contrast with EKS GitOps: [ADR-0002](../adr/0002-ci-deploys-unlike-eks-gitops.md).
 
 ## Verify (high level)
 
@@ -42,5 +42,6 @@ Index: [setup/README.md](setup/README.md) *(authored in Setup A)*. Main contrast
 | HTTPS storefront | Browser / `curl` to `https://boutique-ecs.biroltilki.art` |
 | Service Connect | ECS console / AWS CLI service bindings |
 | Deploy path | GitHub Actions deploy + new task definition revision |
+| Pins | [pin matrix](../architecture.md#pin-matrix) · `services/images.yaml` |
 
 Next: [deployment](deployment.md). Day-2: [operations](../operations.md).

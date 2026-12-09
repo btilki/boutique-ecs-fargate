@@ -302,7 +302,7 @@ The setup catalog reuses this list. Deltas need explicit approval.
 
 **Out:** Kubernetes/GitOps, EC2 launch type, RDS, multi-region, always-on demo. Loadgenerator remains optional.
 
-Live `ref` runs **11** Boutique services. Still open: monthly € ceiling, cosign, and NAT vs endpoints follow-ups.
+Lived `ref` ran **11** Boutique services. Still open: monthly € ceiling, cosign, and NAT vs endpoints follow-ups.
 
 ## How to read this repo (after docs exist)
 

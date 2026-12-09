@@ -2,8 +2,10 @@
 
 Operator procedures for the boutique-ecs-fargate reference. Rebuild bootstrap stays in [`../guides/setup/`](../guides/setup/README.md) — these pages are day-2 under pressure.
 
-| Runbook | Purpose |
-|---------|---------|
+Use [`../operations.md`](../operations.md) for the lifecycle narrative; use these files for **commands and ordered checks**.
+
+| Runbook | One-line description |
+|---------|----------------------|
 | [deploy-rolling.md](deploy-rolling.md) | OIDC rolling deploy / promote |
 | [upgrade-images.md](upgrade-images.md) | Build-scan-push → pin → deploy |
 | [scale-cpu.md](scale-cpu.md) | CPU autoscaling (70%, min 1 / max 2) |
@@ -20,4 +22,5 @@ Runbooks must match what the live (or last closed) reference actually supported.
 ## Related
 
 - [operations.md](../operations.md)
+- [security.md](../security.md)
 - Dashboard: `boutique-ecs-fargate-ref`

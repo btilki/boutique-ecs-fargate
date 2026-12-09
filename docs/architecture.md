@@ -12,6 +12,21 @@ Hard rules for this reference:
 
 Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs remain after destroy.
 
+## Pin matrix
+
+Confirm these pins when reviewing or rebuilding. Exact digests live in `services/images.yaml` and env tfvars after a live push.
+
+| Pin | Value / location |
+|-----|------------------|
+| Terraform | `>= 1.9` — `terraform/envs/ref/versions.tf` |
+| Region / env | `eu-central-1` · `terraform/envs/ref` |
+| Upstream Boutique | `v0.10.5` (retags / digests in ECR) — `services/images.yaml` · build-scan-push |
+| Image truth | Digest or immutable tag — never `:latest` as pin |
+| CI | GitHub Actions — `.github/workflows/ci-terraform.yml`, `build-scan-push.yml`, `deploy.yml`, `destroy.yml` |
+| Storefront host | `boutique-ecs.biroltilki.art` (Namecheap Path B + ACM) |
+| Frontend delivery | Native `BLUE_GREEN` — [ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md) |
+| Autoscaling | CPU 70%, min 1 / max 2 — `terraform/modules/ecs_service` |
+
 ## Requirements trace
 
 | ID | Requirement | Architecture implication |

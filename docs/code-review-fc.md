@@ -35,27 +35,25 @@
 |------|---------|
 | `tests/` as FEATURE_REQUIRED | Satisfied with plan + wrappers |
 | Series layout | No new root clutter; `.cursor/` stays gitignored |
-| Drift | `docs/security-fc-review.md` and FC Makefile/test changes are **uncommitted** vs `origin/main` |
-| Drift | `docs/README.md` / security pillar do not yet link `security-fc-review.md` or `code-review-fc.md` |
-| Drift | `implementation-plan.md` progress tracker still all ⬜ despite M6 done (docs-review follow-up) |
+| Post-review | Suggestions below were applied on `main` (commit/push, `tfplan-*` ignore, security link, plan tracker, catalog) |
 
 ## Blockers
 
 _None._
 
-## Suggestions
+## Suggestions (closed after review)
 
-1. Commit/push the FC delta (`Makefile`, `scripts/tf-validate.sh`, `tests/*`, `docs/security-fc-review.md`, this review) when ready — keep `tfplan-*` out.
-2. Add `tfplan-*` (or `**/tfplan-*`) to `.gitignore`.
-3. Link `docs/security-fc-review.md` from `docs/security.md` Related (one line).
-4. Optional: `make test` could print a one-liner reminding `make checkov` / CI (already in echo).
-5. Sync implementation-plan progress tracker in documentation review — not a code blocker.
+1. ~~Commit/push FC delta~~ — done
+2. ~~Add `tfplan-*` to `.gitignore`~~ — done
+3. ~~Link `security-fc-review.md` from `docs/security.md`~~ — done
+4. Optional: keep `make checkov` separate from `make test` (current)
+5. ~~Sync implementation-plan progress tracker~~ — done
 
-## Questions
+## Questions (resolved)
 
-1. Should `docs/security-fc-review.md` stay as a durable FC artifact, or fold into `docs/security.md` later under PF docs polish?
-2. Any desire to wire `make checkov` into `make test` now that Checkov is local — or keep CI-only for contributors without the binary?
+1. Keep `security-fc-review.md` as a durable FC artifact (linked from security.md).
+2. Keep Checkov as `make checkov` / CI — not folded into `make test`.
 
 ## Disposition
 
-**Approve** the Feature FC code for merge once the uncommitted FC files are committed (excluding plans/secrets).
+**Approved.** Historical review; follow-up suggestions closed on `main`.
