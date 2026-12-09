@@ -16,7 +16,7 @@ Setup topic IDs are **proposed** in [`guides/implementation-plan.md`](guides/imp
 | FR-06 | Autoscaling stubs in ecs_service | 4 | 07 | — | covered |
 | FR-07 | Observability approach | 7 | 11 | — | covered |
 | FR-08 | Teardown / cost control | 10 | 14 | — | covered |
-| FR-09 | Optional full Boutique set | noted optional | — | — | uncovered (out of frozen 01–14 unless Setup A expands) |
+| FR-09 | Full Boutique set in `ref` (11 services) | FR-09 row; services/ + boutique.tf | 07 | — | covered (Phase C) |
 | FR-10 | Optional tracing / ElastiCache | noted optional | — | — | uncovered (feature later) |
 
 ## Non-functional requirements

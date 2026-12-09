@@ -151,7 +151,7 @@ Expect at least `5` alarms.
 | If skipped | Later impact |
 |------------|--------------|
 | No alarms | Cannot show operability / O01 |
-| Infinite log retention | Cost creep — retention is 7d on log groups |
+| Infinite log retention | Cost creep — retention is 365d on log groups (CMK skipped) |
 
 ## Security
 
@@ -174,4 +174,4 @@ When topic 11 checklist is **PASS**, go to [12 — Hardening](12-hardening.md).
 | ALB ARN suffix outputs | added |
 
 **Missing files for topic 11: NONE**
-**Apply / alarm test** is Phase C — not executed in this authoring step.
+**Phase C:** five alarms + dashboard `boutique-ecs-fargate-ref`; **O01** ALARM→OK captured.

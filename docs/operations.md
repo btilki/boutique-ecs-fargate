@@ -9,7 +9,7 @@ CloudWatch-first ops for env `ref` (setup topic 11). Deep SRE (SLO catalogs, gam
 | Signal | Where |
 |--------|--------|
 | Service health | ECS console / CLI; ALB target health |
-| Logs | CloudWatch log groups `/ecs/boutique-ecs-fargate/*` (7-day retention) |
+| Logs | CloudWatch log groups `/ecs/boutique-ecs-fargate/*` (365-day retention; CMK skipped — see `.checkov.yaml`) |
 | Saturation | Container Insights + ECS CPU/memory alarms |
 | Edge | ALB 5xx / unhealthy / latency alarms |
 | Dashboard | CloudWatch dashboard `boutique-ecs-fargate-ref` |

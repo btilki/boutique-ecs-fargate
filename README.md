@@ -64,37 +64,49 @@ flowchart LR
 |------------|--------|
 | Architecture + ADRs (Fargate, CI deploy, Service Connect, blue/green) | ✅ |
 | Architecture proof diagram (P01) | ✅ |
-| Terraform modules + `envs/ref` | 🚧 |
-| Boutique core on Fargate + Service Connect | 🚧 |
-| GHA build-scan-push + OIDC deploy | 🚧 |
-| Frontend native blue/green | 🚧 |
-| CloudWatch baseline + teardown | 🚧 |
-| Setup topics 01–14 | ✅ authored (Phase B) |
-| Live storefront / pipeline proof shots | 🚧 Phase C captures |
-| Maturity badge **reference (torn down)** | 🚧 after live destroy (topic 14) |
+| Terraform modules + `envs/ref` | ✅ |
+| Boutique core on Fargate + Service Connect (11 services) | ✅ |
+| GHA build-scan-push + OIDC deploy | ✅ |
+| Frontend native blue/green | ✅ |
+| CloudWatch baseline | ✅ |
+| Setup topics 01–14 | ✅ authored; Phase C through topic 13 |
+| Live storefront / pipeline proof shots | ✅ P01–P07 + O01–O04 (P08 at teardown) |
+| Maturity badge **reference (torn down)** | 🚧 after destroy (topic 14) |
 
 ## Proof
 
-Capture during the live window ([setup topic 13](docs/guides/setup/13-readiness-proof.md)). Prefer README picks **P01, P02, P03, P05, P07** (+ **P04** or **P08**). Full list: [`docs/proof-screenshots-checklist.md`](docs/proof-screenshots-checklist.md). After teardown these images are historical evidence, not a live demo.
+Screenshots from the live `ref` window ([setup topic 13](docs/guides/setup/13-readiness-proof.md)). Prefer picks **P01, P02, P03, P05, P07** (+ **P04**). Full list: [`docs/proof-screenshots-checklist.md`](docs/proof-screenshots-checklist.md). After topic 14 teardown these images stay as historical evidence, not a live demo.
 
 **Architecture (P01)** — ALB → Fargate → Service Connect → ECR / Secrets / CloudWatch:
 
 ![Architecture overview — ALB, ECS Fargate, Service Connect, ECR, OIDC](assets/images/architecture-overview.png)
 
-**HTTPS storefront (P02)** — public `https://…` returns 200 → `assets/images/proof-02-https-storefront.png` _(add after first HTTPS 200)_
+**HTTPS storefront (P02)** — `https://boutique-ecs.biroltilki.art` returns 200:
 
-**Service Connect (P03)** — core ECS services + discovery → `assets/images/proof-03-ecs-service-connect.png` _(add when SC is wired)_
+![HTTPS storefront](assets/images/proof-02-https-storefront.png)
 
-**OIDC deploy (P05)** — green Actions deploy + new task definition revision → `assets/images/proof-05-deploy-revision.png` _(add after first green deploy)_
+**Service Connect (P03)** — core ECS services + discovery:
 
-**Blue/green (P07)** — frontend progressive delivery → `assets/images/proof-07-blue-green.png` _(add after topic 10 proof)_
+![ECS services and Service Connect](assets/images/proof-03-ecs-service-connect.png)
 
-Optional README picks: **P04** checkout (`proof-04-checkout.png`), **P08** torn-down (`proof-08-torn-down.png`, topic 14). Extra crops may live under `assets/images/setup/`.
+**OIDC deploy (P05)** — green Actions deploy + new task definition revision:
+
+![OIDC deploy and task definition revision](assets/images/proof-05-deploy-revision.png)
+
+**Blue/green (P07)** — frontend native progressive delivery (`:5` / `:6` + dual target groups):
+
+![Frontend blue/green dual target groups](assets/images/proof-07-blue-green.png)
+
+**Checkout (P04)** — add-to-cart / checkout happy path:
+
+![Storefront checkout happy path](assets/images/proof-04-checkout.png)
+
+Remaining crops (P06, O01–O04) live under `assets/images/`. **P08** is captured in topic 14 after destroy.
 
 ## Scope and limits
 
 - One account, one region, one `ref` environment — not multi-region HA, not an always-on demo.
-- Core Boutique path first (frontend + productcatalog + cart + checkout + redis-cart). Full eleven services are optional later.
+- Eleven Boutique services run in `ref` (core path plus currency, recommendation, shipping, ad, payment, email).
 - No Kubernetes, no Argo CD, no Kyverno. CI **does** deploy here; that is intentional vs the EKS GitOps sibling.
 - Storefront: `https://boutique-ecs.biroltilki.art` (Namecheap DNS). Cost ceiling, cosign, and NAT vs endpoints remain open in project context.
 

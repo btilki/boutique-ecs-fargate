@@ -82,7 +82,7 @@ Note: destroy role is intentionally wide for full-stack destroy; topic 14 docume
 
 - [ ] `desiredCount` = 1 for core services
 - [ ] Task size 0.25–0.5 vCPU (frontend may be 0.5/1GB)
-- [ ] Log retention 7 days
+- [ ] Log retention 365 days (Checkov CKV_AWS_338; CMK skipped — see `.checkov.yaml`)
 - [ ] Single NAT
 - [ ] Fargate Spot available on cluster (optional use for stateless services)
 - [ ] Teardown path exists (topic 14)

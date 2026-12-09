@@ -155,4 +155,5 @@ When topic 09 checklist is **PASS**, go to [10 — Blue/green](10-blue-green.md)
 | `.github/workflows/deploy.yml` | created |
 
 **Missing files for topic 09: NONE**
-**Running deploy** is Phase C — not executed in this authoring step.
+**Phase C:** OIDC deploy green; frontend task definition revision bumped; **P05** captured.
+Note: `deploy.yml` `service=all` matrix still lists the original core five; the other services were deployed via Terraform / single-service runs.

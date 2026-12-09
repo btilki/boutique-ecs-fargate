@@ -175,7 +175,7 @@ Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Bout
 | **Tasks** | Log groups; Insights; alarms (5xx, unhealthy, CPU/mem, ALB latency); optional ADOT later (out of 01–14) |
 | **Outputs** | Alarm test proof (**O01** optional) |
 | **Validation** | Metrics visible; at least one alarm test ALARM→OK preferred |
-| **Risks / rollback** | Log cost — retention 7d; disable noisy alarms |
+| **Risks / rollback** | Log cost — retention 365d; disable noisy alarms |
 | **Setup topics** | 11 |
 | **Approval gate** | FR-07 baseline met |
 
@@ -300,9 +300,9 @@ Setup Phase A **reuses** this list. Deltas need explicit approval.
 
 **In:** one account, one region (`eu-central-1`), one `ref` env, ECS Fargate, Service Connect, GHA OIDC deploy, short paid window then teardown.
 
-**Out:** Kubernetes/GitOps, EC2 launch type, RDS, multi-region, always-on demo, full 11 services unless explicitly added to Setup A.
+**Out:** Kubernetes/GitOps, EC2 launch type, RDS, multi-region, always-on demo. Loadgenerator remains optional.
 
-Open questions still blocking some topic bodies: hostname/ACM, € ceiling, cosign, NAT vs endpoints, exact GitHub URL — resolve in Setup A/B or Architecture follow-ups; do not invent pins.
+Phase C note: `ref` runs **11** Boutique services. Remaining open questions: € ceiling, cosign, NAT vs endpoints follow-ups.
 
 ## How to read this repo (after docs exist)
 

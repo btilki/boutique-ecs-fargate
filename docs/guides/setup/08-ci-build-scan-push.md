@@ -175,4 +175,4 @@ When topic 08 checklist is **PASS**, go to [09 — CI deploy](09-ci-deploy.md).
 | `.github/trivy/upstream-mirror.trivyignore` | created |
 
 **Missing files for topic 08: NONE**
-**Running the workflow** is Phase C — not executed in this authoring step.
+**Phase C:** build-scan-push green (Trivy + ECR); **O02** captured.

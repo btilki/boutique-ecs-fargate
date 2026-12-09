@@ -14,7 +14,7 @@ Derived from `project-context.md`. Requirements only — no architecture rewrite
 | FR-06 | Service Auto Scaling on CPU and ALB RequestCount for selected services | Must |
 | FR-07 | CloudWatch logs per service, Container Insights, and 3–5 alarms (5xx, target health, CPU/memory, ALB latency) | Must |
 | FR-08 | Manual destroy workflow tears down the reference environment; README marks reference (torn down) after proof | Must |
-| FR-09 | Optional Phase 2b: remaining Boutique services (recommendation, currency, shipping, email, ad, payment, loadgenerator) | Should |
+| FR-09 | Remaining Boutique services (recommendation, currency, shipping, email, ad, payment; loadgenerator optional) | Should — delivered in `ref` (11 services; no loadgenerator) |
 | FR-10 | Optional: ADOT or X-Ray on frontend + 1–2 critical services; optional ElastiCache replacing redis-cart task | Could |
 
 ## Non-functional requirements
@@ -24,7 +24,7 @@ Derived from `project-context.md`. Requirements only — no architecture rewrite
 | Security | Task execution role ≠ task role; least-privilege IAM; SG: ALB→frontend, Service Connect between services; GHA→AWS OIDC (repo+branch pin), no static keys; ECR scan-on-push + Trivy fail on critical; Checkov/tfsec on Terraform; non-root / read-only root FS where images allow |
 | Observability | CloudWatch-first (logs, metrics, alarms); tracing optional (ADOT/X-Ray); light browse availability SLO with cross-link to boutique-gke-sre |
 | Maintainability | Terraform modules; ADRs for Fargate-not-EC2, CI-deploys-unlike-eks, Service Connect, blue/green-native-vs-CodeDeploy; docs/setup topics; teardown runbook |
-| Cost | Short live window (days–2 weeks) then destroy; desiredCount=1; small tasks (0.25–0.5 vCPU); log retention 7d; single NAT (or later endpoint/NAT-less experiment); Fargate Spot for stateless where safe; README monthly cost band |
+| Cost | Short live window (days–2 weeks) then destroy; desiredCount=1; small tasks (0.25–0.5 vCPU); log retention 365d (Checkov); single NAT (or later endpoint/NAT-less experiment); Fargate Spot for stateless where safe; README monthly cost band |
 | Availability | Multi-AZ public ALB; private Fargate tasks; blue/green proof on selected service — not multi-region |
 
 ## Hard rules (from context)

@@ -170,4 +170,5 @@ When topic 10 checklist is **PASS**, go to [11 — Observability](11-observabili
 | ECS circuit breaker on services | added |
 
 **Missing files for topic 10: NONE**
-**Live BG experiment** is Phase C — not executed in this authoring step.
+**Phase C:** native `BLUE_GREEN` on frontend (`:5`→`:6`, dual TGs); **P07** captured.
+Note: BG advancedConfiguration + ECS infra LB role were applied in the live account; Terraform module still defaults to rolling until codified (rebuild follow-up).

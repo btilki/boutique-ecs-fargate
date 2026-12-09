@@ -33,58 +33,58 @@ Tick a **Must** row only when you have a short evidence note (URL, redacted scre
 
 | ID | Req | Check | Evidence | Done |
 |----|-----|-------|----------|------|
-| A1 | Must | Remote state in use for `envs/ref` (S3 + `use_lockfile`; not local-only) | backend bucket name (redact account) | ☐ |
-| A2 | Must | VPC + ECS cluster exist in `eu-central-1` | Console crop or `aws ecs describe-clusters` | ☐ |
-| A3 | Must | ECR repos present; scan-on-push enabled | ECR Console or `aws ecr describe-repositories` | ☐ |
-| A4 | Must | GitHub OIDC roles for push + deploy (no long-lived AWS keys in Actions) | IAM role ARNs / trust for `token.actions.githubusercontent.com` | ☐ |
+| A1 | Must | Remote state in use for `envs/ref` (S3 + `use_lockfile`; not local-only) | S3 bucket `boutique-ecs-fargate-tfstate-*` (`use_lockfile`) | ✅ |
+| A2 | Must | VPC + ECS cluster exist in `eu-central-1` | Cluster `boutique-ecs-fargate-ref` ACTIVE; 11 running tasks | ✅ |
+| A3 | Must | ECR repos present; scan-on-push enabled | `frontend` IMMUTABLE + `scanOnPush=true`; **P06** | ✅ |
+| A4 | Must | GitHub OIDC roles for push + deploy (no long-lived AWS keys in Actions) | `…-gha-ecr-push` / `…-gha-ecs-deploy`; immutable `sub` on `main` | ✅ |
 
 ### Section B — Edge, TLS, secrets (topics 05–06)
 
 | ID | Req | Check | Evidence | Done |
 |----|-----|-------|----------|------|
-| B1 | Must | ALB HTTPS listener + ACM **Issued** | Console or `aws acm list-certificates` | ☐ |
-| B2 | Must | Public `https://…` returns 200 (or 302) on storefront | `curl -I` + **P02** | ☐ |
-| B3 | Must | Secrets via Secrets Manager / SSM; no secrets in Git | secret ARN / task secret refs | ☐ |
-| B4 | Should | Distinct task **execution** vs **task** roles | **O03** | ☐ |
+| B1 | Must | ALB HTTPS listener + ACM **Issued** | **O04**; HTTPS listener on ALB | ✅ |
+| B2 | Must | Public `https://…` returns 200 (or 302) on storefront | `curl -sI https://boutique-ecs.biroltilki.art/` → HTTP/2 200; **P02** | ✅ |
+| B3 | Must | Secrets via Secrets Manager / SSM; no secrets in Git | `…/redis-cart/password` Secrets Manager ARN; `/secrets/` gitignored | ✅ |
+| B4 | Should | Distinct task **execution** vs **task** roles | **O03** | ✅ |
 
 ### Section C — Boutique + Service Connect (topic 07)
 
 | ID | Req | Check | Evidence | Done |
 |----|-----|-------|----------|------|
-| C1 | Must | Core services running (frontend, productcatalog, cart, checkout, redis-cart) | ECS services list | ☐ |
-| C2 | Must | Service Connect / Cloud Map binding visible | **P03** | ☐ |
-| C3 | Must | Happy path works (add-to-cart or checkout) | **P04** (or honest note if MVP scope limits checkout) | ☐ |
-| C4 | Should | Image pins digest / immutable tags in `services/images.yaml` | file snippet | ☐ |
+| C1 | Must | Core services running (frontend, productcatalog, cart, checkout, redis-cart) | All 11 ECS services desired=1; core path healthy | ✅ |
+| C2 | Must | Service Connect / Cloud Map binding visible | **P03** | ✅ |
+| C3 | Must | Happy path works (add-to-cart or checkout) | **P04** | ✅ |
+| C4 | Should | Image pins digest / immutable tags in `services/images.yaml` | Digests under `services/images.yaml`; ECR IMMUTABLE | ✅ |
 
 ### Section D — CI delivery (topics 08–09)
 
 | ID | Req | Check | Evidence | Done |
 |----|-----|-------|----------|------|
-| D1 | Must | Build-scan-push green (Trivy) with image in ECR | Actions URL + **P06** | ☐ |
-| D2 | Must | OIDC deploy green + new task definition revision | Actions URL + **P05** | ☐ |
-| D3 | Should | Checkov / Trivy gate visible in CI | **O02** | ☐ |
+| D1 | Must | Build-scan-push green (Trivy) with image in ECR | [build-scan-push #5](https://github.com/btilki/boutique-ecs-fargate/actions/runs/48348848568) + **P06** | ✅ |
+| D2 | Must | OIDC deploy green + new task definition revision | [deploy #1](https://github.com/btilki/boutique-ecs-fargate/actions/runs/48352861618) → frontend `:5`; **P05** | ✅ |
+| D3 | Should | Checkov / Trivy gate visible in CI | **O02**; ci-terraform green | ✅ |
 
 ### Section E — Progressive delivery + ops (topics 10–12)
 
 | ID | Req | Check | Evidence | Done |
 |----|-----|-------|----------|------|
-| E1 | Must | Frontend blue/green or traffic-shift / circuit-breaker rollback proven | **P07** + [rollback runbook](../../runbooks/rollback-blue-green.md) | ☐ |
-| E2 | Must | CloudWatch alarms + dashboard present | alarm count / dashboard name | ☐ |
-| E3 | Should | Alarm test ALARM → OK | **O01** | ☐ |
-| E4 | Must | Hardening review done (Checkov config, SG/IAM, retention) | topic 12 checklist PASS | ☐ |
-| E5 | Must | README **Proof** section lists picks with image paths | `README.md` § Proof | ☐ |
+| E1 | Must | Frontend blue/green or traffic-shift / circuit-breaker rollback proven | Native `BLUE_GREEN` `:5`→`:6`; **P07** + [rollback runbook](../../runbooks/rollback-blue-green.md) | ✅ |
+| E2 | Must | CloudWatch alarms + dashboard present | 5 alarms; dashboard `boutique-ecs-fargate-ref` | ✅ |
+| E3 | Should | Alarm test ALARM → OK | **O01** | ✅ |
+| E4 | Must | Hardening review done (Checkov config, SG/IAM, retention) | Topic 12 PASS; `docs/security.md` refreshed | ✅ |
+| E5 | Must | README **Proof** section lists picks with image paths | `README.md` § Proof embeds P01–P05, P07 + P04 | ✅ |
 
 ### Sign-off
 
 | Field | Value |
 |-------|--------|
 | Milestone | M5 — Operable reference (proof pack) |
-| Must rows open | _(must be 0 for PASS)_ |
-| Result | ☐ PASS · ☐ FAIL |
-| Signed by | |
-| UTC date | |
+| Must rows open | **0** |
+| Result | ✅ PASS |
+| Signed by | Phase C session (operator + agent) |
+| UTC date | 2026-12-09 |
 | Teardown | ☐ Topic 14 started same session · ☐ Scheduled: ___ |
-| Notes | _(open Should / optional gaps)_ |
+| Notes | P08 open until topic 14. Should rows all Done. Stack still billable until destroy. |
 
 ---
 
@@ -229,7 +229,7 @@ When sign-off is **PASS**, go to [14 — Teardown](14-teardown.md) the same day 
 | `docs/guides/setup/13-readiness-proof.md` | created |
 | `README.md` § Proof | wired for picks (P01 embedded; live shots filled in Phase C) |
 | `docs/operations.md` | rollback runbook link corrected |
-| `assets/images/` proof PNGs P02–P07 | **Phase C live captures** (TODO steps 2–3) — P01 already present |
+| `assets/images/` proof PNGs P02–P07 | ✅ Phase C captured (P08 at topic 14) |
 
 **Missing authored files for topic 13: NONE**
-**Live screenshot capture / apply** is Phase C — not executed in this authoring step.
+**Phase C readiness sign-off: PASS (2026-12-09).**

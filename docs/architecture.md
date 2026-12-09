@@ -24,7 +24,7 @@ Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs rema
 | FR-06 | Service Auto Scaling (CPU + ALB RequestCount) | Scaling policies on selected services |
 | FR-07 | CloudWatch logs, Container Insights, 3–5 alarms | Log groups per service; metric alarms; optional ADOT/X-Ray later |
 | FR-08 | Manual destroy; mark reference (torn down) | Destroy workflow + teardown runbook |
-| FR-09 | Optional remaining Boutique services | Same patterns under `services/`; not required for MVP core path |
+| FR-09 | Remaining Boutique services (beyond core path) | Delivered in `ref`: 11 services under the same `services/` + ECS patterns |
 | FR-10 | Optional tracing / ElastiCache | Feature phase; Phase 1 redis-cart stays an ECS task |
 
 | NFR | Implication |
@@ -183,7 +183,7 @@ Order-of-magnitude drivers (exact € TBD in open questions):
 - ALB hours
 - Fargate vCPU/GB-hours (keep 0.25–0.5 vCPU, desiredCount=1)
 - NAT Gateway hours + data
-- CloudWatch log ingest/retention (7 days)
+- CloudWatch log ingest/retention (365 days; CMK skipped for cost)
 - Optional: Fargate Spot for stateless services
 
 Control: short live window → proof screenshots → **destroy** workflow.
@@ -229,5 +229,6 @@ Carried from project context — do not invent answers here:
 
 - Monthly cost ceiling (€) for the live window
 - Cosign required vs optional
-- MVP = core 5+redis vs full 11 services
-- NAT Gateway vs VPC endpoints as Phase 1 default
+- NAT Gateway vs VPC endpoints as Phase 1 default (live `ref` uses single NAT)
+
+Decided in Phase C: full **11** Boutique services run in `ref` (not core-only).
