@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Close the live reference window with an evidence pack: walk a readiness checklist (Must rows), fill core proof shots **P02–P07** (plus easy optionals), and wire the README **Proof** section like the Boutique siblings. Teardown is **topic 14** — start it the same day after PASS.
+Close the live reference window with evidence: walk a readiness checklist (Must rows), fill core proof shots **P02–P07** (plus optional shots when available), and wire the README **Proof** section like the Boutique siblings. Teardown is **topic 14** — start it the same day after PASS.
 
 ## When to use
 
@@ -78,10 +78,10 @@ Tick a **Must** row only when you have a short evidence note (URL, redacted scre
 
 | Field | Value |
 |-------|--------|
-| Milestone | M5 — Operable reference (proof pack) |
+| Milestone | M5 — Operable reference (proof set) |
 | Must rows open | **0** |
 | Result | ✅ PASS |
-| Signed by | Phase C session (operator + agent) |
+| Signed by | Operator + agent (2026-12-09 session) |
 | UTC date | 2026-12-09 |
 | Teardown | ☐ Topic 14 started same session · ☐ Scheduled: ___ |
 | Notes | P08 open until topic 14. Should rows all Done. Stack still billable until destroy. |
@@ -129,7 +129,7 @@ For **where to click** in AWS/GitHub when capturing evidence, use the per-topic 
 | **Goal** | Fill open core shots (except P08) |
 | **Why** | README + closed-reference evidence |
 | **Commands** | Console / browser / Actions — save under `assets/images/` |
-| **Expected** | Checklist rows Done for P02–P07 (honest skip only if you document why) |
+| **Expected** | Checklist rows Done for P02–P07 (skip only when you document why) |
 | **Validation** | Files exist for captured IDs |
 
 | ID | What to open | Suggested file |
@@ -166,7 +166,7 @@ Mark each Done row in [`docs/proof-screenshots-checklist.md`](../../proof-screen
 
 Prefer embeds for **P01, P02, P03, P05, P07** (+ **P04** if captured). Leave a one-line note that remaining crops live under `assets/images/` and that the stack is short-lived / torn down after proof.
 
-Template captions (English B2):
+Suggested captions:
 
 - **Architecture (P01)** — ALB → Fargate → Service Connect → ECR / Secrets / CloudWatch
 - **HTTPS storefront (P02)** — public `https://…` 200
@@ -188,7 +188,7 @@ Do not invent screenshots. If a pick is still missing, keep the caption and a cl
 | **Validation** | Checklist Must = 0 |
 
 ```bash
-test -f docs/guides/setup/14-teardown.md || echo "Topic 14 guide may still be Phase B — author/approve before destroy commands"
+test -f docs/guides/setup/14-teardown.md || echo "Topic 14 guide missing — author or approve it before destroy commands"
 grep -n 'Sign-off\|Result' docs/guides/setup/13-readiness-proof.md | head
 ```
 
@@ -199,14 +199,14 @@ grep -n 'Sign-off\|Result' docs/guides/setup/13-readiness-proof.md | head
 | HTTPS fails | ACM / DNS / SG | Revisit topic 05 |
 | No Service Connect UI | Wrong cluster/service | Confirm outputs from topic 07 |
 | Deploy green but no revision bump | Wrong service / skipped register | Re-run topic 09 path |
-| P04 weak | MVP without full checkout | Document honest path; still capture cart if possible |
+| P04 weak | MVP without full checkout | Document the limited path; still capture cart if possible |
 | README broken images | Paths wrong / files not committed | Fix paths; commit PNGs before teardown |
 
 ## Fail modes
 
 | If skipped | Later impact |
 |------------|--------------|
-| No proof pack | Cannot claim closed reference with evidence |
+| No proof set | Cannot claim closed reference with evidence |
 | PASS with open Must | False readiness; rebuild pain |
 | Stack left running after PASS | Cost + attack surface |
 
@@ -222,14 +222,14 @@ When sign-off is **PASS**, go to [14 — Teardown](14-teardown.md) the same day 
 
 ---
 
-### Delivery report (Phase B — topic 13)
+### Topic 13 delivery record
 
 | Path | Status |
 |------|--------|
 | `docs/guides/setup/13-readiness-proof.md` | created |
-| `README.md` § Proof | wired for picks (P01 embedded; live shots filled in Phase C) |
+| `README.md` § Proof | wired for picks (P01–P07 + P04 embedded where chosen) |
 | `docs/operations.md` | rollback runbook link corrected |
-| `assets/images/` proof PNGs P02–P07 | ✅ Phase C captured (P08 at topic 14) |
+| `assets/images/` proof PNGs P02–P07 | ✅ captured (P08 at topic 14) |
 
 **Missing authored files for topic 13: NONE**
-**Phase C readiness sign-off: PASS (2026-12-09).**
+Readiness sign-off: **PASS (2026-12-09).**

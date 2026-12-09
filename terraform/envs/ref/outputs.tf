@@ -50,6 +50,14 @@ output "frontend_green_target_group_arn" {
   value = module.alb.frontend_green_target_group_arn
 }
 
+output "frontend_https_listener_rule_arn" {
+  value = module.alb.frontend_https_listener_rule_arn
+}
+
+output "ecs_infra_lb_role_arn" {
+  value = module.iam_ecs_infra_lb.role_arn
+}
+
 output "acm_certificate_arn" {
   value = module.alb.acm_certificate_arn
 }

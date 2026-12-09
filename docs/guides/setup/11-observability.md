@@ -67,8 +67,8 @@ cd ../../..
 
 | | |
 |--|--|
-| **Goal** | Visual ops view |
-| **Why** | Day-2 signal |
+| **Goal** | Open the CloudWatch dashboard |
+| **Why** | Day-2 operations view |
 | **Commands** | Console |
 | **Expected** | Widgets show ALB + frontend metrics |
 | **Validation** | Screenshot optional |
@@ -151,7 +151,7 @@ Expect at least `5` alarms.
 | If skipped | Later impact |
 |------------|--------------|
 | No alarms | Cannot show operability / O01 |
-| Infinite log retention | Cost creep — retention is 365d on log groups (CMK skipped) |
+| Infinite / never-applied retention | Cost creep or Checkov drift — code sets **365d** (not 7d): post-teardown debugging needs weeks of history; CMK skipped. Live may still show 7 until that update is applied. |
 
 ## Security
 
@@ -164,7 +164,7 @@ When topic 11 checklist is **PASS**, go to [12 — Hardening](12-hardening.md).
 
 ---
 
-### Delivery report (Phase B — topic 11)
+### Topic 11 delivery record
 
 | Path | Status |
 |------|--------|
@@ -174,4 +174,5 @@ When topic 11 checklist is **PASS**, go to [12 — Hardening](12-hardening.md).
 | ALB ARN suffix outputs | added |
 
 **Missing files for topic 11: NONE**
-**Phase C:** five alarms + dashboard `boutique-ecs-fargate-ref`; **O01** ALARM→OK captured.
+Live `ref`: five alarms + dashboard `boutique-ecs-fargate-ref`; **O01** ALARM→OK captured.
+Five alarms match live; `alarm_actions` / `ok_actions` stay empty (no SNS). Unhealthy-host alarm stays on the primary (`fe`) TG only.

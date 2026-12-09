@@ -18,7 +18,7 @@ After [08 — CI build-scan-push](08-ci-build-scan-push.md). Before [10 — Blue
 
 ## Context
 
-This is the intentional contrast with boutique-eks-gitops: **CI deploys** ([ADR-0002](../../adr/0002-ci-deploys-unlike-eks-gitops.md)). Rolling is the default; native blue/green is topic 10.
+This is the intentional contrast with boutique-eks-gitops: **CI deploys** ([ADR-0002](../../adr/0002-ci-deploys-unlike-eks-gitops.md)). Rolling is the default; native blue/green is topic 10. CPU autoscaling (70% target, min 1 / max 2) is owned by the `ecs_service` Terraform module on every Boutique service — deploy workflows do not change those policies.
 
 **Proof reminder — P05:** green deploy run **and** new task definition revision in ECS.
 
@@ -147,7 +147,7 @@ When topic 09 checklist is **PASS**, go to [10 — Blue/green](10-blue-green.md)
 
 ---
 
-### Delivery report (Phase B — topic 09)
+### Topic 09 delivery record
 
 | Path | Status |
 |------|--------|
@@ -155,5 +155,5 @@ When topic 09 checklist is **PASS**, go to [10 — Blue/green](10-blue-green.md)
 | `.github/workflows/deploy.yml` | created |
 
 **Missing files for topic 09: NONE**
-**Phase C:** OIDC deploy green; frontend task definition revision bumped; **P05** captured.
-Note: `deploy.yml` `service=all` matrix still lists the original core five; the other services were deployed via Terraform / single-service runs.
+Live `ref`: OIDC deploy green; frontend task definition revision bumped; **P05** captured.
+Note: `deploy.yml` `service=all` matrix covers all **11** Boutique services in `ref` (same short names as Terraform `boutique-ecs-fargate-<name>`).

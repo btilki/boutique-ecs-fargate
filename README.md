@@ -69,7 +69,7 @@ flowchart LR
 | GHA build-scan-push + OIDC deploy | ✅ |
 | Frontend native blue/green | ✅ |
 | CloudWatch baseline | ✅ |
-| Setup topics 01–14 | ✅ authored; Phase C through topic 13 |
+| Setup topics 01–14 | ✅ authored; live `ref` through topic 13 |
 | Live storefront / pipeline proof shots | ✅ P01–P07 + O01–O04 (P08 at teardown) |
 | Maturity badge **reference (torn down)** | 🚧 after destroy (topic 14) |
 
@@ -108,9 +108,9 @@ Remaining crops (P06, O01–O04) live under `assets/images/`. **P08** is capture
 - One account, one region, one `ref` environment — not multi-region HA, not an always-on demo.
 - Eleven Boutique services run in `ref` (core path plus currency, recommendation, shipping, ad, payment, email).
 - No Kubernetes, no Argo CD, no Kyverno. CI **does** deploy here; that is intentional vs the EKS GitOps sibling.
-- Storefront: `https://boutique-ecs.biroltilki.art` (Namecheap DNS). Cost ceiling, cosign, and NAT vs endpoints remain open in project context.
+- Storefront: `https://boutique-ecs.biroltilki.art` (Namecheap DNS). Monthly cost ceiling, cosign, and NAT vs VPC endpoints remain open decisions.
 
-Rebuild through [`docs/guides/setup/`](docs/guides/setup/) after Setup Phase A freezes the topic catalog. Do not treat this README as a bootstrap script.
+Rebuild through [`docs/guides/setup/`](docs/guides/setup/) (topics 01–14). Do not treat this README as a bootstrap script.
 
 ## Tech stack
 
@@ -127,10 +127,10 @@ Security notes: [security](docs/security.md). Day-2: [operations](docs/operation
 ## Prerequisites
 
 - AWS account with rights for VPC, ECS, ECR, ALB, ACM, IAM OIDC
-- Terraform ≥ 1.9, AWS CLI, Docker (pins in setup topic 01 when published)
+- Terraform ≥ 1.9, AWS CLI, Docker (versions in setup topic 01)
 - GitHub repository for Actions
 
-Start at setup topic **01** once the catalog exists: [`docs/guides/setup/`](docs/guides/setup/) (Phase A freezes names).
+Start at setup topic **01**: [`docs/guides/setup/`](docs/guides/setup/).
 
 ## Quick start
 

@@ -1,6 +1,6 @@
 # Security
 
-Controls and **non-claims** for the boutique-ecs-fargate reference. Setup topic 12 is the hardening review gate.
+Controls and explicit out-of-scope items for the boutique-ecs-fargate reference. Setup topic 12 is the hardening review gate.
 
 ## Implemented controls
 
@@ -11,17 +11,17 @@ Controls and **non-claims** for the boutique-ecs-fargate reference. Setup topic 
 | Network | Public ALB 80/443 only; Fargate tasks in private subnets; east-west via security group self-ref + Service Connect |
 | Images | ECR scan-on-push; CI Trivy fail on CRITICAL/HIGH with documented [`.github/trivy/upstream-mirror.trivyignore`](../.github/trivy/upstream-mirror.trivyignore) for Boutique `v0.10.5` bases; immutable tags on push workflow; **O02** captured |
 | IaC gates | `terraform fmt` / `validate`; Checkov via `ci-terraform.yml` + documented skips in [`.checkov.yaml`](../.checkov.yaml) |
-| Secrets | Secrets Manager for redis password material; values not committed (Phase 1 redis may run passwordless on private SC — tighten when enabling `requirepass`) |
+| Secrets | Secrets Manager for redis password material; values not committed (redis may run passwordless on private Service Connect in this reference — enable `requirepass` before exposing it further) |
 | Deploy contrast | CI **does** deploy here ([ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md)); deploy role is branch-pinned |
 | Progressive delivery | Circuit breaker rollback on services; frontend uses ECS native **BLUE_GREEN** with dual target groups (`fe` / `fe-g`) and an ECS infrastructure role for listener weight shifts ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)); **P07** captured |
-| Observability | Container Insights; five CloudWatch metric alarms + dashboard; **O01** alarm test captured |
+| Observability | Container Insights; five CloudWatch metric alarms (ALB 5xx / latency / unhealthy on primary TG, frontend CPU / memory) + dashboard; no SNS actions in ref; **O01** alarm test captured |
 
-## Intentionally not claimed
+## Out of scope / not claimed
 
 | Topic | Note |
 |-------|------|
 | Kubernetes admission (Kyverno, etc.) | Out of scope — no cluster API server |
-| Cosign sign/attest | Optional open question — not required for this reference path |
+| Cosign sign/attest | Optional — not required for this reference path |
 | Org-SCP / least-privilege **destroy** | Destroy role is service-scoped but still broad (`*` resources) for full `terraform destroy`; manual confirm only — not multi-account tight |
 | Multi-account / org SCPs | Single-account `ref` only |
 | Always-on SLA / 24×7 paging | Short-lived reference; teardown after proof; alarms have no SNS actions |
@@ -37,7 +37,7 @@ Controls and **non-claims** for the boutique-ecs-fargate reference. Setup topic 
 - Fargate Spot capacity provider available (opt-in per service)
 - Destroy workflow / topic 14 to stop billables
 
-## Topic 12 review notes (Phase C)
+## Topic 12 review notes
 
 | Check | Result |
 |-------|--------|

@@ -62,6 +62,12 @@ module "alb" {
   tags                  = local.tags
 }
 
+module "iam_ecs_infra_lb" {
+  source = "../../modules/iam_ecs_infra_lb"
+  name   = var.name_prefix
+  tags   = local.tags
+}
+
 module "secrets" {
   source = "../../modules/secrets"
   name   = var.name_prefix

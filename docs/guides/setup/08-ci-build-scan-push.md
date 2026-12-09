@@ -18,7 +18,7 @@ After [07 — Boutique core services](07-boutique-core-services.md). Before [09 
 
 ## Context
 
-FR-03: build/scan/push with digest discipline. Cosign remains optional (open question). This workflow **does not deploy** — that is topic 09 ([ADR-0002](../../adr/0002-ci-deploys-unlike-eks-gitops.md)).
+FR-03: build/scan/push with digest discipline. Cosign remains optional. This workflow **does not deploy** — that is topic 09 ([ADR-0002](../../adr/0002-ci-deploys-unlike-eks-gitops.md)).
 
 **Proof reminders**
 - **O02** — Trivy / Checkov green (or intentional fail) in Actions
@@ -164,7 +164,7 @@ When topic 08 checklist is **PASS**, go to [09 — CI deploy](09-ci-deploy.md).
 
 ---
 
-### Delivery report (Phase B — topic 08)
+### Topic 08 delivery record
 
 | Path | Status |
 |------|--------|
@@ -175,4 +175,4 @@ When topic 08 checklist is **PASS**, go to [09 — CI deploy](09-ci-deploy.md).
 | `.github/trivy/upstream-mirror.trivyignore` | created |
 
 **Missing files for topic 08: NONE**
-**Phase C:** build-scan-push green (Trivy + ECR); **O02** captured.
+Live `ref`: build-scan-push green (Trivy + ECR); **O02** captured.

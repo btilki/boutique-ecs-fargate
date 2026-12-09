@@ -12,7 +12,7 @@ variable "alb_arn_suffix" {
 
 variable "frontend_target_group_arn_suffix" {
   type        = string
-  description = "Target group ARN suffix for CloudWatch metrics"
+  description = "Frontend target group ARN suffix for CloudWatch metrics (primary / blue TG)"
 }
 
 variable "ecs_cluster_name" {
@@ -28,6 +28,19 @@ variable "tags" {
   default = {}
 }
 
+# Live ref alarms have empty AlarmActions / OKActions (no SNS). Keep that default.
+variable "alarm_actions" {
+  type        = list(string)
+  description = "Optional SNS (or other) ARNs for ALARM state. Empty matches live ref."
+  default     = []
+}
+
+variable "ok_actions" {
+  type        = list(string)
+  description = "Optional SNS (or other) ARNs for OK state. Empty matches live ref."
+  default     = []
+}
+
 resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
   alarm_name          = "${var.name}-alb-5xx"
   comparison_operator = "GreaterThanThreshold"
@@ -39,6 +52,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
   threshold           = 5
   treat_missing_data  = "notBreaching"
   alarm_description   = "ALB target 5xx elevated"
+  alarm_actions       = var.alarm_actions
+  ok_actions          = var.ok_actions
   tags                = var.tags
 
   dimensions = {
@@ -57,6 +72,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_unhealthy" {
   threshold           = 1
   treat_missing_data  = "notBreaching"
   alarm_description   = "ALB unhealthy hosts"
+  alarm_actions       = var.alarm_actions
+  ok_actions          = var.ok_actions
   tags                = var.tags
 
   dimensions = {
@@ -76,6 +93,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_latency" {
   threshold           = 2
   treat_missing_data  = "notBreaching"
   alarm_description   = "ALB target latency > 2s"
+  alarm_actions       = var.alarm_actions
+  ok_actions          = var.ok_actions
   tags                = var.tags
 
   dimensions = {
@@ -94,6 +113,8 @@ resource "aws_cloudwatch_metric_alarm" "frontend_cpu" {
   threshold           = 80
   treat_missing_data  = "notBreaching"
   alarm_description   = "Frontend service CPU high"
+  alarm_actions       = var.alarm_actions
+  ok_actions          = var.ok_actions
   tags                = var.tags
 
   dimensions = {
@@ -113,6 +134,8 @@ resource "aws_cloudwatch_metric_alarm" "frontend_memory" {
   threshold           = 80
   treat_missing_data  = "notBreaching"
   alarm_description   = "Frontend service memory high"
+  alarm_actions       = var.alarm_actions
+  ok_actions          = var.ok_actions
   tags                = var.tags
 
   dimensions = {

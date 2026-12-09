@@ -15,4 +15,5 @@ github_repository_id = "<REPO_NUMERIC_ID>"
 # and create ACM validation + storefront CNAMEs in Namecheap (see setup topic 05).
 hostname              = "boutique-ecs.biroltilki.art"
 route53_zone_id       = ""    # Namecheap / external DNS — not Route53 in-account
-enable_https_listener = false # Path B: flip to true only after ACM is Issued
+# Live ref: true (HTTPS on). Greenfield Path B: start false until ACM is Issued, then true.
+enable_https_listener = true

@@ -339,9 +339,15 @@ module "svc_frontend" {
   app_protocol                  = "http"
   service_connect_namespace_arn = aws_service_discovery_http_namespace.boutique.arn
   target_group_arn              = module.alb.frontend_target_group_arn
-  log_group_name                = "/ecs/${var.name_prefix}/frontend"
-  cpu                           = "512"
-  memory                        = "1024"
+  # Native BLUE_GREEN (live ref: bake 2, dual TG advancedConfiguration, infra LB role).
+  deployment_strategy          = "BLUE_GREEN"
+  bake_time_in_minutes         = 2
+  alternate_target_group_arn   = module.alb.frontend_green_target_group_arn
+  production_listener_rule_arn = module.alb.frontend_https_listener_rule_arn
+  ecs_infrastructure_role_arn  = module.iam_ecs_infra_lb.role_arn
+  log_group_name               = "/ecs/${var.name_prefix}/frontend"
+  cpu                          = "512"
+  memory                       = "1024"
   environment = {
     ENABLE_PROFILER                 = "0"
     ENV_PLATFORM                    = "aws"
@@ -364,5 +370,7 @@ module "svc_frontend" {
     module.svc_recommendation,
     module.svc_shipping,
     module.svc_ad,
+    module.alb,
+    module.iam_ecs_infra_lb,
   ]
 }

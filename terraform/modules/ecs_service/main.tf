@@ -105,6 +105,36 @@ variable "target_group_arn" {
   default = null
 }
 
+variable "deployment_strategy" {
+  type        = string
+  description = "ROLLING (default) or BLUE_GREEN (frontend progressive delivery)."
+  default     = "ROLLING"
+}
+
+variable "bake_time_in_minutes" {
+  type        = number
+  description = "Bake time for BLUE_GREEN (required by ECS when strategy is BLUE_GREEN)."
+  default     = 2
+}
+
+variable "alternate_target_group_arn" {
+  type        = string
+  description = "Green / alternate TG ARN for BLUE_GREEN advancedConfiguration."
+  default     = null
+}
+
+variable "production_listener_rule_arn" {
+  type        = string
+  description = "ALB listener rule ARN whose forward action includes blue+green TGs."
+  default     = null
+}
+
+variable "ecs_infrastructure_role_arn" {
+  type        = string
+  description = "IAM role ARN ECS assumes to shift ALB weights (AmazonECSInfrastructureRolePolicyForLoadBalancers)."
+  default     = null
+}
+
 variable "enable_execute_command" {
   type    = bool
   default = false
@@ -208,11 +238,30 @@ resource "aws_ecs_service" "this" {
       target_group_arn = load_balancer.value
       container_name   = var.container_name
       container_port   = var.container_port
+
+      dynamic "advanced_configuration" {
+        for_each = (
+          var.deployment_strategy == "BLUE_GREEN" &&
+          var.alternate_target_group_arn != null &&
+          var.production_listener_rule_arn != null &&
+          var.ecs_infrastructure_role_arn != null
+        ) ? [1] : []
+        content {
+          alternate_target_group_arn = var.alternate_target_group_arn
+          production_listener_rule   = var.production_listener_rule_arn
+          role_arn                   = var.ecs_infrastructure_role_arn
+        }
+      }
     }
   }
 
   deployment_maximum_percent         = 200
   deployment_minimum_healthy_percent = 100
+
+  deployment_configuration {
+    strategy             = var.deployment_strategy
+    bake_time_in_minutes = var.deployment_strategy == "BLUE_GREEN" ? var.bake_time_in_minutes : null
+  }
 
   dynamic "deployment_circuit_breaker" {
     for_each = var.enable_circuit_breaker ? [1] : []

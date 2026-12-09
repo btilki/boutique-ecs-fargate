@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Review and tighten security/cost controls: Checkov gate, SG/IAM role split, log retention, Spot notes, and an honest `docs/security.md` (controls vs non-claims).
+Review and tighten security/cost controls: Checkov gate, SG/IAM role split, log retention, Spot notes, and a clear `docs/security.md` (controls vs out of scope).
 
 ## When to use
 
@@ -17,7 +17,7 @@ After [11 — Observability](11-observability.md). Before [13 — Readiness + pr
 
 ## Context
 
-Security NFR from project context: least privilege, OIDC, scans, no secrets in Git. This topic records what is **implemented** vs **not claimed**.
+Security NFR for this reference: least privilege, OIDC, scans, no secrets in Git. This topic records what is **implemented** vs **out of scope**.
 
 **Proof reminders:** **O02** (Checkov/Trivy in Actions), **O03** (execution ≠ task roles) if not captured earlier.
 
@@ -91,7 +91,7 @@ Note: destroy role is intentionally wide for full-stack destroy; topic 14 docume
 
 | | |
 |--|--|
-| **Goal** | Honest controls / non-claims |
+| **Goal** | Documented controls and out-of-scope items |
 | **Why** | Readers must not over-claim |
 | **Commands** | Review files |
 | **Expected** | `docs/security.md` current |
@@ -130,7 +130,7 @@ test -f docs/security.md && echo "security-doc: PASS" || echo "security-doc: FAI
 | If skipped | Later impact |
 |------------|--------------|
 | Soft-fail forever | CRITICAL issues reach `ref` unnoticed |
-| Over-claim in security.md | Trust break for readers |
+| Over-claim in security.md | Readers assume controls you do not have |
 
 ## Security
 
@@ -143,7 +143,7 @@ When topic 12 checklist is **PASS**, go to [13 — Readiness + proof](13-readine
 
 ---
 
-### Delivery report (Phase B — topic 12)
+### Topic 12 delivery record
 
 | Path | Status |
 |------|--------|

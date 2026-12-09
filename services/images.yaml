@@ -1,15 +1,18 @@
-# Image pins for Boutique path (v0.10.5 built from GitHub → ECR).
-# Topic 08 adds Trivy + digest discipline in Actions.
+# Image pins from live ECS task definitions (eu-central-1, 2026-12-09).
+# Frontend runs by digest (deploy :6). Other services still reference the
+# v0.10.5-src tag; digests below match those tags in ECR.
 #
-# Verify tags/digests before apply — do not invent digests.
+# CI may push newer immutable tags (e.g. v0.10.5-<sha>); update this file
+# after a deliberate pin refresh. Do not invent digests.
 
-registry_mode: ecr_bootstrap
+registry_mode: ecr
 
 images:
   frontend:
     repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/frontend
-    tag: "v0.10.5-src"
-    digest: "sha256:93def7cfbbf22320b3a46f5f237ccbc9910e1088b2ebcb112683392cf1f411f1"
+    tag: "v0.10.5-63ec886"
+    digest: "sha256:e48dc22188abec301b418b83f8ce0dc7cdde75145d1c247c922d500274240ff2"
+    # Live task definition uses @sha256 (revision :6).
   productcatalog:
     repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/productcatalog
     tag: "v0.10.5-src"

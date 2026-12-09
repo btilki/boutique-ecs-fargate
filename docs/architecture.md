@@ -4,7 +4,7 @@
 
 This repository is a **reference** for running [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo) on **Amazon ECS Fargate** in `eu-central-1`.
 
-Hard rules from project context:
+Hard rules for this reference:
 
 - **No Kubernetes.** No EKS, Argo CD, Helm GitOps, or Kyverno.
 - **AWS-native delivery.** Git and CI produce images and task definition revisions; ECS services are updated through the AWS API (rolling by default; selected blue/green).
@@ -21,7 +21,7 @@ Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs rema
 | FR-03 | Build, scan, push with digest / immutable tags | ECR + Trivy in CI; pins in `services/` (e.g. `images.yaml`) |
 | FR-04 | OIDC deploy → new task definition → service update | Deploy workflow assumes IAM role; registers revision; updates services |
 | FR-05 | Native blue/green on frontend (at least) | ECS native blue/green; CodeDeploy only as documented alternative ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)) |
-| FR-06 | Service Auto Scaling (CPU + ALB RequestCount) | Scaling policies on selected services |
+| FR-06 | Service Auto Scaling (CPU; ALB RequestCount optional follow-up) | CPU target tracking on all 11 ECS services (`ecs_service` module: 70% CPU, min 1 / max 2) |
 | FR-07 | CloudWatch logs, Container Insights, 3–5 alarms | Log groups per service; metric alarms; optional ADOT/X-Ray later |
 | FR-08 | Manual destroy; mark reference (torn down) | Destroy workflow + teardown runbook |
 | FR-09 | Remaining Boutique services (beyond core path) | Delivered in `ref`: 11 services under the same `services/` + ECS patterns |
@@ -30,7 +30,7 @@ Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs rema
 | NFR | Implication |
 |-----|-------------|
 | Security | Split execution vs task roles; tight SGs; OIDC repo/branch pin; Checkov/tfsec; no secrets in Git |
-| Observability | CloudWatch-first; light browse availability note; deep SRE stays in boutique-gke-sre |
+| Observability | CloudWatch-first; light browse-availability check only; deep SRE stays in boutique-gke-sre |
 | Maintainability | Modular Terraform; series docs spine; ADRs for platform choices |
 | Cost | Small tasks, desiredCount=1, short live window, single NAT (or later endpoint experiment), then destroy |
 | Availability | Multi-AZ ALB; private tasks; not multi-region |
@@ -52,7 +52,7 @@ Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs rema
 | Layer | Responsibility | Primary path |
 |-------|----------------|--------------|
 | Infra | VPC, ALB, ECS cluster, ECR, IAM OIDC, secrets wiring | `terraform/` |
-| Platform (ECS-native) | Service Connect, task roles, autoscaling, alarm stubs | `terraform/modules/*`, service settings |
+| Platform (ECS-native) | Service Connect, task roles, CPU autoscaling, alarms | `terraform/modules/*`, service settings |
 | Apps | Image pins, task/service inputs for Boutique | `services/` |
 | Observability | Logs, Container Insights, alarms (+ optional tracing) | Terraform + CloudWatch |
 | CI | Lint/plan, build-scan-push, deploy, destroy | `.github/workflows/` |
@@ -167,23 +167,23 @@ CIDRs are not fixed in this document; they belong in Terraform variables and set
 
 ## Observability approach
 
-CloudWatch is the primary signal plane (ECS-native and cost-aware for a short-lived reference):
+CloudWatch is the primary observability stack (ECS-native and sized for a short-lived reference):
 
 - Logs: one log group pattern per service.
 - Metrics: Container Insights + ALB metrics.
 - Alarms: small set (3–5) covering availability and saturation.
 - Dashboards: one simple ops view.
 - Tracing: optional (FR-10), not required for the core reference.
-- SLO depth: light browse availability note; full SRE catalog stays in boutique-gke-sre.
+- SLO depth: light browse-availability check only; full SRE catalog stays in boutique-gke-sre.
 
 ## Cost drivers
 
-Order-of-magnitude drivers (exact € TBD in open questions):
+Order-of-magnitude drivers (exact monthly € still open):
 
 - ALB hours
 - Fargate vCPU/GB-hours (keep 0.25–0.5 vCPU, desiredCount=1)
 - NAT Gateway hours + data
-- CloudWatch log ingest/retention (365 days; CMK skipped for cost)
+- CloudWatch log ingest/retention (**365 days**, not 7 — post-teardown debugging needs weeks of history; CMK skipped for cost)
 - Optional: Fargate Spot for stateless services
 
 Control: short live window → proof screenshots → **destroy** workflow.
@@ -196,23 +196,23 @@ Control: short live window → proof screenshots → **destroy** workflow.
 4. **Native blue/green vs CodeDeploy** — aligns with current ECS direction; CodeDeploy kept as ADR alternative for environments that standardize on it ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)).
 5. **redis-cart on ECS vs ElastiCache** — cheaper for Phase 1; managed cache deferred (FR-10).
 
-## Component → path → setup placeholder
+## Component → path → setup topic
 
-| Component | Repo path | Setup placeholder |
-|-----------|-----------|-------------------|
-| VPC / subnets / NAT | `terraform/modules/vpc`, `terraform/envs/ref` | `TBD-setup-NN` |
-| ALB + ACM listener | `terraform/modules/alb` | `TBD-setup-NN` |
-| ECS cluster | `terraform/modules/ecs_cluster` | `TBD-setup-NN` |
-| ECS services / SC / scaling | `terraform/modules/ecs_service`, `services/` | `TBD-setup-NN` |
-| ECR | `terraform/modules/ecr` | `TBD-setup-NN` |
-| GitHub OIDC IAM | `terraform/modules/iam_github_oidc` | `TBD-setup-NN` |
-| Secrets wiring | `terraform/modules/secrets` | `TBD-setup-NN` |
-| Image pins / task inputs | `services/` | `TBD-setup-NN` |
-| CI workflows | `.github/workflows/` | `TBD-setup-NN` |
-| Observability alarms | Terraform + CloudWatch | `TBD-setup-NN` |
-| Teardown | destroy workflow + `docs/runbooks/` | `TBD-setup-NN` |
+| Component | Repo path | Setup topic |
+|-----------|-----------|-------------|
+| VPC / subnets / NAT | `terraform/modules/vpc`, `terraform/envs/ref` | 04 |
+| ALB + ACM listener | `terraform/modules/alb` | 05 |
+| ECS cluster | `terraform/modules/ecs_cluster` | 04 |
+| ECS services / SC / scaling | `terraform/modules/ecs_service`, `services/` | 07 |
+| ECR | `terraform/modules/ecr` | 04 |
+| GitHub OIDC IAM | `terraform/modules/iam_github_oidc` | 04 |
+| Secrets wiring | `terraform/modules/secrets` | 06 |
+| Image pins / task inputs | `services/` | 07 |
+| CI workflows | `.github/workflows/` | 08 · 09 |
+| Observability alarms | Terraform + CloudWatch | 11 |
+| Teardown | destroy workflow + `docs/runbooks/` | 14 |
 
-Planning assigns real setup topic IDs; Setup Phase A freezes them.
+Setup topic IDs match [`guides/setup/`](guides/setup/).
 
 ## Related Boutique series
 
@@ -225,10 +225,10 @@ Planning assigns real setup topic IDs; Setup Phase A freezes them.
 
 ## Open questions (architecture)
 
-Carried from project context — do not invent answers here:
+Still open (do not invent answers here):
 
 - Monthly cost ceiling (€) for the live window
 - Cosign required vs optional
-- NAT Gateway vs VPC endpoints as Phase 1 default (live `ref` uses single NAT)
+- NAT Gateway vs VPC endpoints as the long-term default (live `ref` uses single NAT)
 
-Decided in Phase C: full **11** Boutique services run in `ref` (not core-only).
+Decided for live `ref`: full **11** Boutique services (not core-only).

@@ -79,7 +79,7 @@ cd ../../..
 
 Terraform creates the ALB, target groups, and ACM certificate. On **Path B (Namecheap)**:
 
-1. First apply uses **HTTP → frontend TG** (so ECS can register) and **does not** create HTTPS yet (`enable_https_listener = false`).
+1. First apply on Path B should use **HTTP → frontend TG** (so ECS can register) and **not** create HTTPS yet — set `enable_https_listener = false` in your local `terraform.tfvars` even if `terraform.tfvars.example` shows `true` (live ref).
 2. You add ACM validation CNAMEs in Namecheap until ACM is **Issued**.
 3. Set `enable_https_listener = true` in `terraform.tfvars` and apply again → HTTPS listener + HTTP→HTTPS redirect.
 
@@ -197,7 +197,7 @@ When topic 05 checklist is **PASS** (ACM Issued preferred), go to [06 — Secret
 
 ---
 
-### Delivery report (Phase B — topic 05)
+### Topic 05 delivery record
 
 | Path | Status |
 |------|--------|
@@ -207,4 +207,4 @@ When topic 05 checklist is **PASS** (ACM Issued preferred), go to [06 — Secret
 | tfvars example hostname / zone | updated |
 
 **Missing files for topic 05: NONE**
-**Apply** is Phase C — not run in this authoring step.
+ALB, ACM, and HTTPS apply ran in the live `ref` window (Namecheap Path B).

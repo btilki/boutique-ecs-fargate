@@ -6,7 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       service:
-        description: "Service short name (frontend|productcatalog|cart|checkout|redis-cart|all)"
+        description: >-
+          Service short name: frontend, productcatalog, cart, checkout,
+          redis-cart, currency, recommendation, shipping, ad, payment, email, or all
         required: true
         default: "frontend"
       image_uri:
@@ -82,7 +84,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [frontend, productcatalog, cart, checkout, redis-cart]
+        service:
+          [
+            frontend,
+            productcatalog,
+            cart,
+            checkout,
+            redis-cart,
+            currency,
+            recommendation,
+            shipping,
+            ad,
+            payment,
+            email,
+          ]
     steps:
       - uses: actions/checkout@v4
 

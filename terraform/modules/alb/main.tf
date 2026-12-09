@@ -204,6 +204,10 @@ moved {
   to   = aws_lb_listener.http_redirect[0]
 }
 
+data "aws_region" "current" {}
+
+# HTTPS default rule carries dual-TG weighted forward (matches live ref after BG):
+# green fe-g = 100, blue fe = 0. ECS BLUE_GREEN shifts these weights later.
 resource "aws_lb_listener" "https" {
   count = local.https_enabled ? 1 : 0
 
@@ -214,9 +218,44 @@ resource "aws_lb_listener" "https" {
   certificate_arn   = local.https_certificate_arn
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.frontend.arn
+    type = "forward"
+
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.frontend.arn
+        weight = 0
+      }
+
+      target_group {
+        arn    = aws_lb_target_group.frontend_green.arn
+        weight = 100
+      }
+    }
   }
+}
+
+# Provider has no first-class default-rule ARN on aws_lb_listener yet; ECS
+# advancedConfiguration.production_listener_rule needs that ARN (live uses the default rule).
+data "external" "https_default_rule" {
+  count = local.https_enabled ? 1 : 0
+
+  program = [
+    "bash", "-ec",
+    <<-EOT
+      LISTENER_ARN='${aws_lb_listener.https[0].arn}'
+      REGION='${data.aws_region.current.region}'
+      RULE_ARN=$(aws elbv2 describe-rules \
+        --listener-arn "$LISTENER_ARN" \
+        --region "$REGION" \
+        --query 'Rules[?IsDefault==`true`].RuleArn' \
+        --output text)
+      if [ -z "$RULE_ARN" ] || [ "$RULE_ARN" = "None" ]; then
+        echo "failed to resolve default HTTPS listener rule ARN for $LISTENER_ARN" >&2
+        exit 1
+      fi
+      printf '{"arn":"%s"}\n' "$RULE_ARN"
+    EOT
+  ]
 }
 
 resource "aws_route53_record" "alias" {
@@ -258,6 +297,19 @@ output "frontend_target_group_arn_suffix" {
 
 output "frontend_green_target_group_arn" {
   value = aws_lb_target_group.frontend_green.arn
+}
+
+output "frontend_green_target_group_arn_suffix" {
+  value = aws_lb_target_group.frontend_green.arn_suffix
+}
+
+output "frontend_https_listener_rule_arn" {
+  description = "Default HTTPS listener rule ARN for ECS BLUE_GREEN advancedConfiguration (live production rule)"
+  value       = local.https_enabled ? data.external.https_default_rule[0].result.arn : null
+}
+
+output "https_listener_arn" {
+  value = local.https_enabled ? aws_lb_listener.https[0].arn : null
 }
 
 output "acm_certificate_arn" {

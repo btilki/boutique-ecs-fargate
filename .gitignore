@@ -42,6 +42,9 @@ coverage/
 *.log
 
 # Pack working files (optional local-only; remove these lines if you want them in Git)
-# project-context.md
-# status-ledger.md
+project-context.md
+status-ledger.md
 tfplan
+
+# Local Cursor agent rules (keep on disk; do not publish)
+.cursor/

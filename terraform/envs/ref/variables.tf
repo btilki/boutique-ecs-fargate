@@ -55,8 +55,9 @@ variable "enable_https_listener" {
 
 # Topic 07 — image URIs (public bootstrap). Override with ECR digests after topic 08.
 variable "image_frontend" {
-  type    = string
-  default = "868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/frontend:v0.10.5-src"
+  type = string
+  # Live ref frontend :6 — digest for tag v0.10.5-63ec886 (see services/images.yaml).
+  default = "868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/frontend@sha256:e48dc22188abec301b418b83f8ce0dc7cdde75145d1c247c922d500274240ff2"
 }
 
 variable "image_productcatalog" {

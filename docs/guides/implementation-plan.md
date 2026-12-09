@@ -6,8 +6,8 @@ Optional background on **how the build is sequenced**. This page is not a rebuil
 |------|---------|
 | Why a choice was made | [ADRs](../adr/README.md) |
 | What the system is | [architecture](../architecture.md) |
-| How to rebuild | [setup](setup/README.md) *(catalog after Setup Phase A)* |
-| How to promote / deploy | [deployment](deployment.md) *(after Documentation / README gates)* |
+| How to rebuild | [setup](setup/README.md) |
+| How to promote / deploy | [deployment](deployment.md) |
 
 > Series note: siblings use this file instead of a root `ROADMAP.md`. Progress tracking lives in the table below.
 
@@ -48,7 +48,7 @@ Proof checklist: [proof-screenshots-checklist.md](../proof-screenshots-checklist
 
 ## Setup topic catalog
 
-Frozen by **Setup Phase A** (see [`setup/README.md`](setup/README.md)). Refine only with explicit approval + catalog update.
+Frozen under [`setup/README.md`](setup/README.md). Change the catalog only with explicit approval.
 
 | ID | Topic file | Intent |
 |----|------------|--------|
@@ -64,7 +64,7 @@ Frozen by **Setup Phase A** (see [`setup/README.md`](setup/README.md)). Refine o
 | 10 | `10-blue-green.md` | Frontend native blue/green + rollback |
 | 11 | `11-observability.md` | Log groups, Container Insights, alarms, dashboard |
 | 12 | `12-hardening.md` | Checkov gate, SG/IAM review, retention, Spot notes |
-| 13 | `13-readiness-proof.md` | Proof set P02–P07 (+ optionals); README proof section |
+| 13 | `13-readiness-proof.md` | Proof set P02–P07 (plus optional shots); README proof section |
 | 14 | `14-teardown.md` | Destroy workflow; mark reference (torn down); P08 |
 
 ## Phase map → setup topics
@@ -79,10 +79,10 @@ Frozen by **Setup Phase A** (see [`setup/README.md`](setup/README.md)). Refine o
 | 6 | Frontend native blue/green | M | 10 | 0004 |
 | 7 | CloudWatch baseline | M | 11 | — |
 | 8 | Hardening + cost controls | M | 12 | — |
-| 9 | Readiness + proof pack | M | 13 | — |
+| 9 | Readiness + proof set | M | 13 | — |
 | 10 | Teardown | S | 14 | — |
 
-Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Boutique services), cosign, ElastiCache, ADOT/X-Ray stay out of the frozen 01–14 catalog unless you expand Setup A on purpose.
+Phases **1–10** are the closed reference path. Cosign, ElastiCache, and ADOT/X-Ray stay outside the frozen 01–14 catalog unless you expand the catalog on purpose. Full **11** Boutique services already run in live `ref`.
 
 ---
 
@@ -94,8 +94,8 @@ Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Bout
 |--|--|
 | **Objectives** | Series-shaped repo skeleton; local/CI hygiene; prereq checklist |
 | **Complexity** | S · ~1 session |
-| **Tasks** | Create Layout dirs (`terraform/`, `services/`, `docs/guides/setup/`, …); root `Makefile`, `.gitignore`, pre-commit/gitleaks/yamllint as siblings; document tool versions as `TBD (look up)` in topic 01 |
-| **Outputs** | Empty-but-documented tree; topic 01–02 bodies (authored in Setup B) |
+| **Tasks** | Create layout dirs (`terraform/`, `services/`, `docs/guides/setup/`, …); root `Makefile`, `.gitignore`, pre-commit/gitleaks/yamllint as siblings; document tool versions in topic 01 |
+| **Outputs** | Documented repo skeleton; topic 01–02 bodies |
 | **Validation** | `make` help or fmt target exists; clone path matches context |
 | **Risks / rollback** | Over-creating non-series files — delete extras; follow boutique-series-layout rule |
 | **Setup topics** | 01, 02 |
@@ -121,7 +121,7 @@ Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Bout
 | **Objectives** | Public HTTPS via ALB + ACM (+ DNS) |
 | **Complexity** | M · ~1–2 sessions |
 | **Tasks** | `terraform/modules/alb`; certificate validation; HTTP→HTTPS redirect; placeholder or hello target until Phase 4 |
-| **Outputs** | HTTPS listener; hostname decided (was open question) |
+| **Outputs** | HTTPS listener; hostname decided |
 | **Validation** | Browser or `curl -I https://…` → 200/302 as designed; **O04** ACM Issued optional |
 | **Risks / rollback** | DNS/ACM pending forever — use DNS validation runbook; destroy ALB if pausing |
 | **Setup topics** | 05 |
@@ -175,7 +175,7 @@ Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Bout
 | **Tasks** | Log groups; Insights; alarms (5xx, unhealthy, CPU/mem, ALB latency); optional ADOT later (out of 01–14) |
 | **Outputs** | Alarm test proof (**O01** optional) |
 | **Validation** | Metrics visible; at least one alarm test ALARM→OK preferred |
-| **Risks / rollback** | Log cost — retention 365d; disable noisy alarms |
+| **Risks / rollback** | Log cost — retention **365d** (not 7d; post-teardown debugging needs weeks of history); disable noisy alarms |
 | **Setup topics** | 11 |
 | **Approval gate** | FR-07 baseline met |
 
@@ -220,9 +220,9 @@ Phases **1–10** are the closed reference path. Optional Phase 2b (full 11 Bout
 
 ---
 
-## Milestones (after Setup Phase D READY)
+## Milestones
 
-A milestone is one coherent capability after **all** of its setup topics are done. Feature FC reviews (testing → security → code → docs) run **only after** Phase D **READY** — not mid bootstrap.
+A milestone is one coherent capability after **all** of its setup topics are done. Feature reviews (testing → security → code → docs) run after the setup catalog is ready — not mid bootstrap.
 
 | Milestone | After setup topics | Signal |
 |-----------|--------------------|--------|
@@ -230,10 +230,10 @@ A milestone is one coherent capability after **all** of its setup topics are don
 | M2 Core Boutique path | 06–07 | Checkout happy path on Service Connect |
 | M3 CI deploy path | 08–09 | Green OIDC deploy + new revision |
 | M4 Progressive delivery | 10 | Blue/green proof |
-| M5 Operable reference | 11–13 | Alarms + proof pack |
+| M5 Operable reference | 11–13 | Alarms + proof set |
 | M6 Clean teardown | 14 | Destroyed; README torn down |
 
-FC review chain per milestone (post-READY): `fc-implementation` (if feature work) → `fc-testing` → `fc-security` → `fc-code-review` → `fc-documentation-review`.
+Review chain per milestone: implementation (if feature work) → testing → security → code review → documentation review.
 
 ---
 
@@ -256,7 +256,7 @@ FC review chain per milestone (post-READY): `fc-implementation` (if feature work
 
 ## Required Files Inventory
 
-Setup Phase A **reuses** this list. Deltas need explicit approval.
+The setup catalog reuses this list. Deltas need explicit approval.
 
 | Order | Path | Tag | Owner topic | Minimum content |
 |------:|------|-----|-------------|-----------------|
@@ -289,7 +289,7 @@ Setup Phase A **reuses** this list. Deltas need explicit approval.
 | 27 | `docs/guides/setup/01-…` … `14-…` | SETUP_REQUIRED | B | One guide per topic |
 | 28 | `docs/runbooks/teardown.md` | SETUP_REQUIRED | 14 | Ordered destroy |
 | 29 | `docs/runbooks/rollback-blue-green.md` | SETUP_REQUIRED | 10 | Rollback steps |
-| 30 | `assets/images/` proof PNGs | SETUP_REQUIRED | 13 | P01–P08 (+ optionals) |
+| 30 | `assets/images/` proof PNGs | SETUP_REQUIRED | 13 | P01–P08 (plus optional shots) |
 | 31 | `tests/` validate wrappers | FEATURE_REQUIRED | 12 | TF/policy checks |
 | 32 | `examples/` | FEATURE_REQUIRED | 02+ | Minimal samples only |
 | 33 | Extra `services/*` (Phase 2b) | FEATURE_REQUIRED | — | Only if scope expands |
@@ -302,7 +302,7 @@ Setup Phase A **reuses** this list. Deltas need explicit approval.
 
 **Out:** Kubernetes/GitOps, EC2 launch type, RDS, multi-region, always-on demo. Loadgenerator remains optional.
 
-Phase C note: `ref` runs **11** Boutique services. Remaining open questions: € ceiling, cosign, NAT vs endpoints follow-ups.
+Live `ref` runs **11** Boutique services. Still open: monthly € ceiling, cosign, and NAT vs endpoints follow-ups.
 
 ## How to read this repo (after docs exist)
 
@@ -310,6 +310,6 @@ Phase C note: `ref` runs **11** Boutique services. Remaining open questions: €
 2. Rebuild with [setup](setup/README.md); deploy with [deployment](deployment.md).
 3. Use this page for the **phase story** and inventory behind that order.
 
-## Pack order reminder
+## Reading order
 
-**Next gates before Setup Phase A:** Documentation standards → Project README → then Setup A (freeze catalog). Do not start Setup A until those gates are Approved.
+Skim documentation standards and the README, then rebuild from the frozen setup catalog (01–14).

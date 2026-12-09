@@ -69,13 +69,13 @@ echo "good: OK — save this revision in your notes"
 | **Expected** | Screenshot evidence |
 | **Validation** | Capture **P07** |
 
-**Path A — ECS native blue/green (preferred when available)** — full Console path
+**Path A — ECS native blue/green (preferred for this reference)** — full Console path
 
 1. Console → **Europe (Frankfurt)** → **ECS** → **Clusters** → `boutique-ecs-fargate-ref`.
 2. Open service `boutique-ecs-fargate-frontend`.
 3. **Update** / **Deploy** (button label varies) → look for deployment controller / strategy:
    - If **Blue/green** (or “ECS blue/green”) is offered, select it.
-   - If only rolling is offered, stop Path A and use **Path B** (document that in your notes / ADR follow-up).
+   - If only rolling is offered, stop Path A and use **Path B** (document the fallback in your notes).
 4. When the UI asks for load balancer / target groups:
    - Primary (blue) = Terraform `frontend` target group
    - Alternate (green) = Terraform `frontend_green` target group
@@ -95,7 +95,7 @@ terraform -chdir=terraform/envs/ref output -raw frontend_green_target_group_arn
 1. Note the current good revision (Step 2).
 2. Intentionally deploy a bad/nonexistent image via Actions **deploy** (or CLI) to frontend.
 3. Console → ECS service → **Events** / **Deployments** → confirm failure and circuit-breaker rollback **or** follow [`rollback-blue-green.md`](../../runbooks/rollback-blue-green.md) to force the previous revision.
-4. Capture **P07** showing failure + recovery (honest Path B proof).
+4. Capture **P07** showing failure + recovery (documented Path B proof).
 
 ```bash
 # Path B recovery (if needed): see runbook — set GOOD_REV from Step 2
@@ -160,7 +160,7 @@ When topic 10 checklist is **PASS**, go to [11 — Observability](11-observabili
 
 ---
 
-### Delivery report (Phase B — topic 10)
+### Topic 10 delivery record
 
 | Path | Status |
 |------|--------|
@@ -170,5 +170,5 @@ When topic 10 checklist is **PASS**, go to [11 — Observability](11-observabili
 | ECS circuit breaker on services | added |
 
 **Missing files for topic 10: NONE**
-**Phase C:** native `BLUE_GREEN` on frontend (`:5`→`:6`, dual TGs); **P07** captured.
-Note: BG advancedConfiguration + ECS infra LB role were applied in the live account; Terraform module still defaults to rolling until codified (rebuild follow-up).
+Live `ref`: native `BLUE_GREEN` on frontend (`:5`→`:6`, dual TGs); **P07** captured.
+Terraform owns frontend `BLUE_GREEN` (bake 2), `load_balancer.advanced_configuration`, and `iam_ecs_infra_lb`. HTTPS production traffic uses the **default** listener rule with dual-TG weights matching live (`fe-g` = 100, `fe` = 0); ECS may shift weights on later deploys. Rebuild matches that live listener shape without a separate explicit `/*` rule.
