@@ -5,11 +5,13 @@ on:
   pull_request:
     paths:
       - "terraform/**"
+      - ".checkov.yaml"
       - ".github/workflows/ci-terraform.yml"
   push:
     branches: [main]
     paths:
       - "terraform/**"
+      - ".checkov.yaml"
       - ".github/workflows/ci-terraform.yml"
   workflow_dispatch:
 

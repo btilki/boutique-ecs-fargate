@@ -1,17 +1,18 @@
 # Environment `ref` — foundation (topics 04–05+).
 # Secrets / Boutique services arrive in later topics.
 
+# Pin zone identity (CKV_AWS_394). Provider region is eu-central-1 (versions.tf).
 data "aws_availability_zones" "available" {
   state = "available"
 
   filter {
-    name   = "opt-in-status"
-    values = ["opt-in-not-required"]
+    name   = "zone-name"
+    values = ["eu-central-1a", "eu-central-1b"]
   }
 }
 
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, 2)
+  azs = data.aws_availability_zones.available.names
   tags = {
     Project     = "boutique-ecs-fargate"
     Environment = "ref"
