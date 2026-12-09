@@ -13,7 +13,8 @@
 *.key
 credentials
 credentials.json
-secrets/
+/secrets/
+!terraform/modules/secrets/
 backend.hcl
 **/terraform.tfvars
 !**/terraform.tfvars.example
