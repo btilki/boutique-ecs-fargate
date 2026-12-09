@@ -63,7 +63,7 @@ flowchart LR
 
 ## Proof
 
-Screenshots from the live `ref` window (2026-12). The stack was deleted afterward, so these images are historical evidence rather than a live demo. Remaining crops live under `assets/images/` ([checklist](docs/proof-screenshots-checklist.md)).
+Screenshots from the live `ref` window (2026-12). The stack was deleted afterward, so these images are historical evidence rather than a live demo. Remaining crops live under `assets/images/` (capture notes: [setup topic 13](docs/guides/setup/13-readiness-proof.md)).
 
 **HTTPS storefront** — `https://boutique-ecs.biroltilki.art` over ACM TLS:
 

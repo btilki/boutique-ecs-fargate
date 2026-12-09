@@ -27,28 +27,30 @@ Confirm these pins when reviewing or rebuilding. Exact digests live in `services
 | Frontend delivery | Native `BLUE_GREEN` — [ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md) |
 | Autoscaling | CPU 70%, min 1 / max 2 — `terraform/modules/ecs_service` |
 
-## Requirements trace
+## Functional requirements
 
-| ID | Requirement | Architecture implication |
-|----|-------------|--------------------------|
-| FR-01 | Core Boutique path on Fargate behind ALB HTTPS | Public ALB + ACM; private Fargate tasks; core services in `services/` |
-| FR-02 | Service Connect for discovery (gRPC-capable) | Cloud Map namespace + Service Connect on ECS services ([ADR-0003](adr/0003-service-connect.md)) |
-| FR-03 | Build, scan, push with digest / immutable tags | ECR + Trivy in CI; pins in `services/` (e.g. `images.yaml`) |
-| FR-04 | OIDC deploy → new task definition → service update | Deploy workflow assumes IAM role; registers revision; updates services |
-| FR-05 | Native blue/green on frontend (at least) | ECS native blue/green; CodeDeploy only as documented alternative ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)) |
-| FR-06 | Service Auto Scaling (CPU; ALB RequestCount optional follow-up) | CPU target tracking on all 11 ECS services (`ecs_service` module: 70% CPU, min 1 / max 2) |
-| FR-07 | CloudWatch logs, Container Insights, 3–5 alarms | Log groups per service; metric alarms; optional ADOT/X-Ray later |
-| FR-08 | Manual destroy; mark reference (torn down) | Destroy workflow + teardown runbook |
-| FR-09 | Remaining Boutique services (beyond core path) | Delivered in `ref`: 11 services under the same `services/` + ECS patterns |
-| FR-10 | Optional tracing / ElastiCache | Feature phase; Phase 1 redis-cart stays an ECS task |
+Setup guides cite **FR-xx** IDs for traceability. ADRs remain the authoritative decisions; this table maps requirements to topics.
+
+| ID | Requirement | Setup topic | Related |
+|----|-------------|-------------|---------|
+| FR-01 | Core Boutique path on Fargate behind ALB HTTPS (frontend + productcatalog + cart + checkout + redis-cart) | [05](guides/setup/05-alb-dns-tls.md), [07](guides/setup/07-boutique-core-services.md) | — |
+| FR-02 | Service Connect for inter-service discovery (gRPC-capable) | [07](guides/setup/07-boutique-core-services.md) | [ADR-0003](adr/0003-service-connect.md) |
+| FR-03 | CI builds, scans, and pushes images to ECR with digest / immutable tag discipline | [08](guides/setup/08-ci-build-scan-push.md) | `services/images.yaml` |
+| FR-04 | OIDC deploy registers task definition revisions and updates ECS services (rolling by default) | [09](guides/setup/09-ci-deploy.md) | [ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md) |
+| FR-05 | Frontend uses ECS native blue/green with health wait and documented rollback | [10](guides/setup/10-blue-green.md) | [ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md) |
+| FR-06 | Service Auto Scaling on CPU for Boutique services (ALB RequestCount optional). CPU target tracking on all 11 (70%, min 1 / max 2) | [07](guides/setup/07-boutique-core-services.md) | `terraform/modules/ecs_service` |
+| FR-07 | CloudWatch logs per service, Container Insights, and 3–5 alarms (5xx, target health, CPU/memory, ALB latency) | [11](guides/setup/11-observability.md) | [operations](operations.md) |
+| FR-08 | Manual destroy tears down `ref`; README marks **reference (torn down)** after proof | [14](guides/setup/14-teardown.md) | [teardown runbook](runbooks/teardown.md) |
+| FR-09 | Remaining Boutique services in `ref` (11 total; loadgenerator optional / not required) | [07](guides/setup/07-boutique-core-services.md) | `services/` + `boutique.tf` |
+| FR-10 | Optional: ADOT/X-Ray and/or ElastiCache replacing redis-cart | — | Deferred (Could) |
 
 | NFR | Implication |
 |-----|-------------|
-| Security | Split execution vs task roles; tight SGs; OIDC repo/branch pin; Checkov/tfsec; no secrets in Git |
-| Observability | CloudWatch-first; light browse-availability check only; deep SRE stays in boutique-gke-sre |
-| Maintainability | Modular Terraform; series docs spine; ADRs for platform choices |
-| Cost | Small tasks, desiredCount=1, short live window, single NAT (or later endpoint experiment), then destroy |
-| Availability | Multi-AZ ALB; private tasks; not multi-region |
+| Security | Split execution vs task roles; least-privilege IAM; SG ALB→frontend + Service Connect; GHA→AWS OIDC (repo+branch pin); ECR scan + Trivy; Checkov; no secrets in Git — detail in [security](security.md) |
+| Observability | CloudWatch-first (logs, metrics, alarms); tracing optional; light browse check only — deep SRE stays in boutique-gke-sre |
+| Maintainability | Terraform modules; ADRs for Fargate / CI-deploy / Service Connect / blue-green; setup 01–14; teardown runbook |
+| Cost | Short live window then destroy; desiredCount=1; small tasks; log retention **365d**; single NAT (or later endpoint experiment); monthly € ceiling still open |
+| Availability | Multi-AZ public ALB; private Fargate tasks; blue/green proof on frontend — not multi-region |
 
 ## Constraints and assumptions
 

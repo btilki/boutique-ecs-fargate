@@ -13,7 +13,7 @@ After [12 — Hardening](12-hardening.md). Before [14 — Teardown](14-teardown.
 | Need | Notes |
 |------|--------|
 | Topics 03–12 | Applied far enough that HTTPS, services, CI, blue/green, and alarms exist |
-| Checklist | [`docs/proof-screenshots-checklist.md`](../../proof-screenshots-checklist.md) |
+| Capture list | Shot table in this topic (P01–P08 + O01–O04) |
 | Capture tools | Browser + AWS Console + GitHub Actions UI (or CLI evidence notes) |
 
 ## Context
@@ -103,7 +103,7 @@ Tick a **Must** row only when you have a short evidence note (URL, redacted scre
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 test -f docs/guides/setup/13-readiness-proof.md
-test -f docs/proof-screenshots-checklist.md
+test -d assets/images
 
 # Sample collectors (adjust names from terraform outputs)
 REGION=eu-central-1
@@ -118,7 +118,7 @@ aws cloudwatch describe-alarms --alarm-name-prefix boutique-ecs-fargate --region
   --query 'length(MetricAlarms)' --output text || true
 ```
 
-Open this file and the proof checklist. Tick only with evidence notes.
+Open this file. Tick readiness rows only with evidence notes.
 
 For **where to click** in AWS/GitHub when capturing evidence, use the per-topic **Manual** sections and the [Manual work vs Terraform](README.md#manual-work-vs-terraform-read-this-first) map in the setup index.
 
@@ -129,7 +129,7 @@ For **where to click** in AWS/GitHub when capturing evidence, use the per-topic 
 | **Goal** | Fill open core shots (except P08) |
 | **Why** | README + closed-reference evidence |
 | **Commands** | Console / browser / Actions — save under `assets/images/` |
-| **Expected** | Checklist rows Done for P02–P07 (skip only when you document why) |
+| **Expected** | Files under `assets/images/` for P02–P07 (skip only when you document why) |
 | **Validation** | Files exist for captured IDs |
 
 | ID | What to open | Suggested file |
@@ -141,7 +141,16 @@ For **where to click** in AWS/GitHub when capturing evidence, use the per-topic 
 | P06 | ECR image digest / immutable tag | `assets/images/proof-06-ecr-digest.png` |
 | P07 | Blue/green or traffic shift / rollback proof | `assets/images/proof-07-blue-green.png` |
 
-Optional if easy: **O01–O04** → `proof-o0N-*.png` (see checklist). Prefer also copying setup-tied crops under `assets/images/setup/` when that helps the narrative.
+Optional if easy: **O01–O04** → `proof-o0N-*.png`. Prefer also copying setup-tied crops under `assets/images/setup/` when that helps the narrative.
+
+| ID | Capture | Suggested file |
+|----|---------|----------------|
+| O01 | CloudWatch alarm test (ALARM → OK) | `proof-o01-alarm-test.png` |
+| O02 | Trivy / Checkov green in Actions | `proof-o02-scan-gate.png` |
+| O03 | Distinct task execution role vs task role | `proof-o03-task-roles.png` |
+| O04 | ACM certificate Issued | `proof-o04-acm-issued.png` |
+| P01 | Architecture diagram | `architecture-overview.png` |
+| P08 | Destroy / empty cluster (topic 14) | `proof-08-torn-down.png` |
 
 ```bash
 # After captures (example checks — only assert files you actually took)
@@ -152,7 +161,7 @@ ls -la assets/images/proof-05-deploy-revision.png 2>/dev/null || echo "P05 pendi
 ls -la assets/images/proof-07-blue-green.png 2>/dev/null || echo "P07 pending"
 ```
 
-Mark each Done row in [`docs/proof-screenshots-checklist.md`](../../proof-screenshots-checklist.md).
+Confirm each captured file exists under `assets/images/` (or say “captured” in the session notes).
 
 ### Step 3 — Wire README Proof section
 

@@ -116,4 +116,4 @@ This repo does **not** include:
 - Zero Trivy findings on upstream Boutique bases.
 - A live, watched production edge (the reference was **torn down**).
 
-Scope and rebuild: [README](../README.md) and [architecture](architecture.md). Historical FC notes (optional): [security-fc-review.md](security-fc-review.md).
+Scope and rebuild: [README](../README.md) and [architecture](architecture.md).

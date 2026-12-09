@@ -29,7 +29,7 @@ Deliver a **closed reference** for Online Boutique on **ECS Fargate** where:
 5. CloudWatch baseline (logs, Insights, 3–5 alarms) with proof.
 6. Ordered destroy; README shows **reference (torn down)**.
 
-Proof checklist: [proof-screenshots-checklist.md](../proof-screenshots-checklist.md).
+Proof shots: [setup topic 13](setup/13-readiness-proof.md) · `assets/images/`.
 
 ## Progress tracker
 

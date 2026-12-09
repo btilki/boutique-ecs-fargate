@@ -148,7 +148,7 @@ aws ecr describe-repositories --region "$AWS_REGION" \
 #### Manual — P08 + README
 
 1. Console crops that show empty/missing cluster or destroy success (ECS clusters list without `boutique-ecs-fargate-ref`, or green **destroy** Actions run) → `assets/images/proof-08-torn-down.png`.
-2. Mark **P08** Done in [`docs/proof-screenshots-checklist.md`](../../proof-screenshots-checklist.md).
+2. Confirm **P08** is saved as `assets/images/proof-08-torn-down.png` (redact account IDs).
 3. Edit `README.md` maturity badge to **reference (torn down)** (shields label like `reference%20(torn%20down)`) and note proofs are historical.
 
 ```bash
@@ -202,7 +202,7 @@ grep -n 'maturity\|torn down\|Proof' README.md | head
 
 ## Next step
 
-After topic 14 **PASS** / **Approved**: maturity is **reference (torn down)**. To rebuild later, start at [01 — Prerequisites](01-prerequisites.md). Day-2 ops (if you bring `ref` back): [`../../operations.md`](../../operations.md) · [`../../runbooks/`](../../runbooks/README.md). Release: [`../release.md`](../release.md).
+After topic 14 **PASS** / **Approved**: maturity is **reference (torn down)**. To rebuild later, start at [01 — Prerequisites](01-prerequisites.md). Day-2 ops (if you bring `ref` back): [`../../operations.md`](../../operations.md) · [`../../runbooks/`](../../runbooks/README.md). Deploy path: [`../deployment.md`](../deployment.md).
 
 ---
 

@@ -6,7 +6,7 @@ Related: [getting started](../getting-started.md) · [implementation plan](../im
 
 **Authority:** During bootstrap, this directory overrides shorter guide stubs for CLI commands and step order. Module READMEs under `terraform/` and `services/` remain the file-level map.
 
-**Template:** Every `NN-*.md` body (Phase B) must follow [`../universal-guide-template.md`](../universal-guide-template.md).
+**Template:** Keep the same section shape as existing topics (Purpose → When → Prerequisites → Context → Steps → Validation → Next).
 
 ## Phase A status — catalog freeze
 
@@ -51,7 +51,7 @@ Complete **01 → 14** in order for the closed reference. Topic 14 may run early
 | Progressive delivery | Native blue/green on frontend ([ADR-0004](../../adr/0004-blue-green-native-vs-codedeploy.md)) |
 | After proof | Topic 14 teardown to stop billables |
 
-Proof checklist: [`../../proof-screenshots-checklist.md`](../../proof-screenshots-checklist.md). Screenshots: [`assets/images/`](../../../assets/images/).
+Proof shots: topic [13](13-readiness-proof.md) · files under [`assets/images/`](../../../assets/images/).
 
 ## Manual work vs Terraform (read this first)
 

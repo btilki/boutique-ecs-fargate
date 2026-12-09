@@ -24,7 +24,7 @@ Service Connect provides discovery ([ADR-0003](../../adr/0003-service-connect.md
 
 **Honesty:** Online Boutique **v0.10.5 frontend panics** unless `CURRENCY_SERVICE_ADDR`, `RECOMMENDATION_SERVICE_ADDR`, `SHIPPING_SERVICE_ADDR`, `AD_SERVICE_ADDR`, and `SHOPPING_ASSISTANT_SERVICE_ADDR` are set, and it dials those gRPC targets at startup. Checkout also needs currency/shipping/payment/email. This topic therefore deploys those services (assistant env only; assistant workload optional).
 
-**Proof reminders** (from `docs/proof-screenshots-checklist.md`)
+**Proof reminders** (save under `assets/images/`; full list in [topic 13](13-readiness-proof.md))
 - **P03** — ECS services + Service Connect / Cloud Map
 - **P02** — HTTPS storefront 200 (when targets healthy)
 - **P04** — add-to-cart (or checkout if it works)

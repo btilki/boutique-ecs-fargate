@@ -62,7 +62,7 @@ docs-check:
 	@test -f docs/guides/setup/12-hardening.md
 	@test -f docs/guides/setup/13-readiness-proof.md
 	@test -f docs/guides/setup/14-teardown.md
-	@test -f docs/proof-screenshots-checklist.md
+	@test -f assets/images/boutique-ecs-fargate-platform-map.png
 	@test -f docs/runbooks/rollback-blue-green.md
 	@test -f docs/runbooks/teardown.md
 	@test -f .github/workflows/destroy.yml
