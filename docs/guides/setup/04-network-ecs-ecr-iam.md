@@ -140,7 +140,7 @@ Do **not** press “Create cluster” or “Create repository” here. Only insp
 4. **Elastic Container Service** → **Clusters** → open `boutique-ecs-fargate-ref` (or your `ecs_cluster_name` output) → status **Active**; capacity providers include FARGATE (and FARGATE_SPOT if enabled).
 5. **Elastic Container Registry** → **Repositories** → expect five names under `boutique-ecs-fargate/…` (frontend, productcatalog, cart, checkout, redis-cart).
 6. **IAM** → **Identity providers** → `token.actions.githubusercontent.com` present.
-7. **IAM** → **Roles** → find `…-gha-ecr-push`, `…-gha-ecs-deploy`, `…-gha-destroy` (exact names from outputs). Open trust policy → federated principal is the GitHub OIDC provider; `sub` includes your `repo:ORG/REPO:…`.
+7. **IAM** → **Roles** → find `…-gha-ecr-push`, `…-gha-ecs-deploy`, `…-gha-destroy` (exact names from outputs). Open trust policy → federated principal is the GitHub OIDC provider; `sub` matches your repo. Repos created after 2026-07-15 use the immutable form `repo:ORG@OWNER_ID/REPO@REPO_ID:…` — set `github_owner_id` / `github_repository_id` in tfvars (`gh api repos/OWNER/REPO --jq '{owner_id:.owner.id,repo_id:.id}'`).
 
 Optional later proof crop: ECS cluster page (feeds readiness / screenshots).
 

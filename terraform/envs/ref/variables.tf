@@ -24,6 +24,18 @@ variable "github_branch" {
   default = "main"
 }
 
+variable "github_owner_id" {
+  type        = string
+  description = "GitHub owner numeric ID (immutable OIDC). gh api user --jq .id or .owner.id"
+  default     = ""
+}
+
+variable "github_repository_id" {
+  type        = string
+  description = "GitHub repository numeric ID (immutable OIDC). gh api repos/OWNER/REPO --jq .id"
+  default     = ""
+}
+
 variable "hostname" {
   type        = string
   description = "Public storefront hostname (REQUIRED for ALB/ACM)"

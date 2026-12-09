@@ -23,6 +23,18 @@ variable "github_branch" {
   default     = "main"
 }
 
+variable "github_owner_id" {
+  type        = string
+  description = "GitHub owner (user/org) numeric ID for immutable OIDC sub. Required for repos created after 2026-07-15 or with use_immutable_subject."
+  default     = ""
+}
+
+variable "github_repository_id" {
+  type        = string
+  description = "GitHub repository numeric ID for immutable OIDC sub."
+  default     = ""
+}
+
 variable "ecr_repository_arns" {
   type        = list(string)
   description = "ECR ARNs the push role may write to"
@@ -35,9 +47,13 @@ variable "tags" {
 
 locals {
   oidc_provider_url = "token.actions.githubusercontent.com"
-  # repo:<org>/<repo>:ref:refs/heads/<branch>
-  sub_branch = "repo:${var.github_org}/${var.github_repo}:ref:refs/heads/${var.github_branch}"
-  sub_env    = "repo:${var.github_org}/${var.github_repo}:environment:*"
+  # Name-only (legacy) vs immutable (owner@id/repo@id) — GitHub emits one format per repo.
+  use_immutable_sub = var.github_owner_id != "" && var.github_repository_id != ""
+  repo_subject = local.use_immutable_sub ? (
+    "repo:${var.github_org}@${var.github_owner_id}/${var.github_repo}@${var.github_repository_id}"
+  ) : "repo:${var.github_org}/${var.github_repo}"
+  sub_branch   = "${local.repo_subject}:ref:refs/heads/${var.github_branch}"
+  sub_repo_any = "${local.repo_subject}:*"
 }
 
 data "tls_certificate" "github" {
@@ -67,7 +83,7 @@ data "aws_iam_policy_document" "assume_push" {
     condition {
       test     = "StringLike"
       variable = "${local.oidc_provider_url}:sub"
-      values   = [local.sub_branch, "repo:${var.github_org}/${var.github_repo}:*"]
+      values   = [local.sub_branch, local.sub_repo_any]
     }
   }
 }

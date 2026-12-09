@@ -9,3 +9,4 @@ Purpose: GitHub Actions OIDC provider + **push** / **deploy** / **destroy** role
 | destroy | Manual teardown only (`destroy.yml` confirm=`destroy-ref`); wide service list for full TF destroy — not org-SCP tight |
 
 Pin `github_org`, `github_repo`, and `github_branch` in tfvars.
+For immutable OIDC subjects (default on new GitHub repos), also set `github_owner_id` and `github_repository_id`.

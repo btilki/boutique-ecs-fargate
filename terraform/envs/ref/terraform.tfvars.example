@@ -6,6 +6,9 @@ vpc_cidr      = "10.40.0.0/16"
 github_org    = "<GITHUB_OWNER>"   # REQUIRED — your GitHub user or org
 github_repo   = "boutique-ecs-fargate"
 github_branch = "main"
+# Immutable OIDC sub (repos after 2026-07-15): gh api repos/OWNER/REPO --jq '{owner_id:.owner.id,repo_id:.id}'
+github_owner_id      = "<OWNER_NUMERIC_ID>"
+github_repository_id = "<REPO_NUMERIC_ID>"
 
 # Edge / TLS (topic 05)
 # Domain apex biroltilki.art is at Namecheap → Path B: leave route53_zone_id empty

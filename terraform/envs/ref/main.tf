@@ -40,13 +40,15 @@ module "ecs_cluster" {
 }
 
 module "iam_github_oidc" {
-  source              = "../../modules/iam_github_oidc"
-  name                = var.name_prefix
-  github_org          = var.github_org
-  github_repo         = var.github_repo
-  github_branch       = var.github_branch
-  ecr_repository_arns = module.ecr.repository_arns
-  tags                = local.tags
+  source               = "../../modules/iam_github_oidc"
+  name                 = var.name_prefix
+  github_org           = var.github_org
+  github_repo          = var.github_repo
+  github_branch        = var.github_branch
+  github_owner_id      = var.github_owner_id
+  github_repository_id = var.github_repository_id
+  ecr_repository_arns  = module.ecr.repository_arns
+  tags                 = local.tags
 }
 
 module "alb" {
