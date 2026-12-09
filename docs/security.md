@@ -30,7 +30,7 @@ Controls and **non-claims** for the boutique-ecs-fargate reference. Setup topic 
 
 - Single NAT Gateway
 - `desiredCount=1`
-- Log retention 7 days
+- Log retention 365 days (Checkov CKV_AWS_338); CMK on log groups skipped for cost — see `.checkov.yaml`
 - Fargate Spot capacity provider available (opt-in per service)
 - Destroy workflow / topic 14 to stop billables
 

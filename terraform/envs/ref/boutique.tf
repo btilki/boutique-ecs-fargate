@@ -30,6 +30,7 @@ resource "aws_security_group" "boutique_tasks" {
   }
 
   egress {
+    description = "Tasks egress via NAT for ECR pulls and AWS APIs"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"

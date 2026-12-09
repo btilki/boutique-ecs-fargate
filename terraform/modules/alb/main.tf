@@ -58,6 +58,7 @@ resource "aws_security_group" "alb" {
   }
 
   egress {
+    description = "All egress for ALB targets and health"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -68,11 +69,12 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_lb" "this" {
-  name               = substr(replace("${var.name}-alb", "_", "-"), 0, 32)
-  load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
-  subnets            = var.public_subnet_ids
-  tags               = merge(var.tags, { Name = "${var.name}-alb" })
+  name                       = substr(replace("${var.name}-alb", "_", "-"), 0, 32)
+  load_balancer_type         = "application"
+  security_groups            = [aws_security_group.alb.id]
+  subnets                    = var.public_subnet_ids
+  drop_invalid_header_fields = true
+  tags                       = merge(var.tags, { Name = "${var.name}-alb" })
 }
 
 resource "aws_lb_target_group" "frontend" {
