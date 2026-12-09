@@ -45,6 +45,10 @@ coverage/
 project-context.md
 status-ledger.md
 tfplan
+tfplan-*
+**/tfplan-*
+destroy.tfplan
+destroy-*.tfplan
 
 # Local Cursor agent rules (keep on disk; do not publish)
 .cursor/

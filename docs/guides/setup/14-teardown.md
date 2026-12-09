@@ -202,7 +202,7 @@ grep -n 'maturity\|torn down\|Proof' README.md | head
 
 ## Next step
 
-Setup Phase B is complete when this topic is **Approved**. Next pack phase: **Phase C** (FC Bootstrap, one command cycle) when you start a live rebuild — or Phase D READY check after a full C pass.
+After topic 14 **PASS** / **Approved**: maturity is **reference (torn down)**. To rebuild later, start at [01 — Prerequisites](01-prerequisites.md). Day-2 ops (if you bring `ref` back): [`../../operations.md`](../../operations.md) · [`../../runbooks/`](../../runbooks/README.md). Release: [`../release.md`](../release.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # Documentation standards
 
-B2 technical English. Frame as a **reference** project. See `.cursor/rules/project-voice.mdc` and `.cursor/rules/boutique-series-layout.mdc`.
+B2 technical English. Frame as a **reference** project. Local Cursor rules (if present under `.cursor/rules/`) reinforce voice and Boutique series layout — they are not published with the repo.
 
 ## Principles
 

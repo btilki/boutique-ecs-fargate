@@ -35,16 +35,16 @@ Proof checklist: [proof-screenshots-checklist.md](../proof-screenshots-checklist
 
 | Phase | Status | Notes |
 |------:|--------|-------|
-| 1 — Repo foundation | ⬜ | |
-| 2 — Terraform foundation | ⬜ | |
-| 3 — Edge TLS | ⬜ | |
-| 4 — Secrets + Boutique core | ⬜ | |
-| 5 — CI build + deploy | ⬜ | |
-| 6 — Blue/green | ⬜ | |
-| 7 — Observability | ⬜ | |
-| 8 — Hardening | ⬜ | |
-| 9 — Readiness + proof | ⬜ | |
-| 10 — Teardown | ⬜ | |
+| 1 — Repo foundation | ✅ | Done |
+| 2 — Terraform foundation | ✅ | Done |
+| 3 — Edge TLS | ✅ | Done |
+| 4 — Secrets + Boutique core | ✅ | 11 services in live `ref` |
+| 5 — CI build + deploy | ✅ | Done |
+| 6 — Blue/green | ✅ | Frontend `BLUE_GREEN` |
+| 7 — Observability | ✅ | Five alarms + dashboard |
+| 8 — Hardening | ✅ | Done |
+| 9 — Readiness + proof | ✅ | P01–P07 + O01–O04 |
+| 10 — Teardown | ✅ | 2026-12-09; P08; **reference (torn down)** |
 
 ## Setup topic catalog
 

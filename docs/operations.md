@@ -19,14 +19,19 @@ CloudWatch-first ops for env `ref` (setup topic 11). Deep SRE (SLO catalogs, gam
 
 | Action | Start here |
 |--------|------------|
-| Scale / capacity | Application Auto Scaling targets on each `boutique-ecs-fargate-*` service (CPU 70%); `desiredCount` stays 1 unless scale-out fires |
-| Rolling deploy | [deployment](guides/deployment.md) |
+| Scale / capacity | [scale-cpu](runbooks/scale-cpu.md) · Auto Scaling CPU 70% (min 1 / max 2) |
+| Rolling deploy | [deploy-rolling](runbooks/deploy-rolling.md) · [deployment](guides/deployment.md) |
+| Upgrade images | [upgrade-images](runbooks/upgrade-images.md) |
+| TLS / secrets rotate | [rotate-tls-secrets](runbooks/rotate-tls-secrets.md) |
+| Alarm triage | [alarm-triage](runbooks/alarm-triage.md) |
+| Incident restore | [incident-restore](runbooks/incident-restore.md) |
 | Blue/green / rollback | setup topic 10 · [rollback-blue-green](runbooks/rollback-blue-green.md) |
 | Readiness + proof | setup topic 13 · [proof checklist](proof-screenshots-checklist.md) |
-| Teardown | setup topic 14 · [teardown runbook](runbooks/teardown.md) · [destroy.yml](../.github/workflows/destroy.yml) |
-| Rebuild | [getting-started](guides/getting-started.md) |
+| Teardown | setup topic 14 · [teardown](runbooks/teardown.md) · [destroy.yml](../.github/workflows/destroy.yml) |
+| Rebuild | [getting-started](guides/getting-started.md) · [setup](guides/setup/README.md) |
 
 ## Related
 
 - [architecture.md](architecture.md) — failure scenarios
+- [runbooks/](runbooks/README.md) — full day-2 index
 - Optional alarm-test proof shot **O01**

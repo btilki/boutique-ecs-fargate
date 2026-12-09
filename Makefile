@@ -2,13 +2,16 @@
 # Does NOT install CLIs, apply Terraform, or deploy to ECS.
 # Setup authority: docs/guides/setup/ (topics 01–14).
 
-.PHONY: help lint docs-check
+.PHONY: help lint docs-check tf-validate checkov test
 
 help:
 	@echo "Targets:"
-	@echo "  make help       - this list"
-	@echo "  make lint       - doc spines + terraform fmt -check when .tf exist"
-	@echo "  make docs-check - verify docs tree, authored setup topics, ADRs"
+	@echo "  make help        - this list"
+	@echo "  make lint        - doc spines + terraform fmt -check when .tf exist"
+	@echo "  make docs-check  - verify docs tree, authored setup topics, ADRs"
+	@echo "  make tf-validate - fmt -check + init -backend=false + validate (envs/ref)"
+	@echo "  make checkov     - Checkov on terraform/ (.checkov.yaml)"
+	@echo "  make test        - lint + docs-check + tf-validate (cheap suite)"
 
 lint:
 	@echo "==> doc spines"
@@ -93,3 +96,16 @@ docs-check:
 	@test -d services
 	@test -d .github/workflows
 	@echo "docs-check: OK (setup 03–14 added as topics are authored)"
+
+tf-validate:
+	@bash scripts/tf-validate.sh
+
+checkov:
+	@command -v checkov >/dev/null || { echo "checkov not installed — use ci-terraform workflow"; exit 1; }
+	checkov -d terraform --config-file .checkov.yaml
+
+test:
+	@$(MAKE) lint
+	@$(MAKE) docs-check
+	@$(MAKE) tf-validate
+	@echo "test: OK (cheap suite; run make checkov separately or via CI)"

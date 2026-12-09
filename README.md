@@ -129,14 +129,15 @@ Security notes: [security](docs/security.md). Day-2: [operations](docs/operation
 - AWS account with rights for VPC, ECS, ECR, ALB, ACM, IAM OIDC
 - Terraform ≥ 1.9, AWS CLI, Docker (versions in setup topic 01)
 - GitHub repository for Actions
+- Local checks: `make test` (and `make checkov` when Checkov is installed) — see [`tests/README.md`](tests/README.md)
 
 Start at setup topic **01**: [`docs/guides/setup/`](docs/guides/setup/).
 
 ## Quick start
 
 1. Read [getting-started](docs/guides/getting-started.md).
-2. Follow ordered topics under [`docs/guides/setup/`](docs/guides/setup/) (01 → 14 after Setup A/B).
-3. Deploy path: [deployment](docs/guides/deployment.md).
+2. Follow ordered topics under [`docs/guides/setup/`](docs/guides/setup/) (01 → 14).
+3. Deploy / release: [deployment](docs/guides/deployment.md) · [release](docs/guides/release.md).
 4. Tear down with the destroy workflow / teardown runbook when proof is done.
 
 Do not `terraform apply` from this README alone.
@@ -149,7 +150,9 @@ Do not `terraform apply` from this README alone.
 | [architecture](docs/architecture.md) | System map |
 | [implementation plan](docs/guides/implementation-plan.md) | Phases + inventory |
 | [traceability](docs/traceability.md) | FR/NFR → artifacts |
-| [setup/](docs/guides/setup/) | Rebuild ledger (Setup Guide owns bodies) |
+| [setup/](docs/guides/setup/) | Rebuild ledger |
+| [operations](docs/operations.md) · [runbooks/](docs/runbooks/) | Day-2 |
+| [release](docs/guides/release.md) | Tag → validate → promote → rollback |
 
 ## License · Related
 

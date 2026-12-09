@@ -52,4 +52,5 @@ Controls and explicit out-of-scope items for the boutique-ecs-fargate reference.
 
 - [architecture.md](architecture.md) — trust boundaries
 - [ADR index](adr/README.md)
+- [security-fc-review.md](security-fc-review.md) — FC baseline findings
 - Setup topics 08, 09, 10, 11, 12, 14
