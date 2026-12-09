@@ -4,7 +4,7 @@
 [![ECS](https://img.shields.io/badge/ECS-Fargate-FF9900.svg)](https://aws.amazon.com/ecs/)
 [![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](https://docs.github.com/actions)
 [![Service Connect](https://img.shields.io/badge/discovery-Service%20Connect-232F3E.svg)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html)
-[![Maturity](https://img.shields.io/badge/maturity-reference-blue.svg)](docs/architecture.md)
+[![Maturity](https://img.shields.io/badge/maturity-reference%20(torn%20down)-lightgrey.svg)](docs/architecture.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 ## What this is
@@ -70,8 +70,8 @@ flowchart LR
 | Frontend native blue/green | ✅ |
 | CloudWatch baseline | ✅ |
 | Setup topics 01–14 | ✅ authored; live `ref` through topic 13 |
-| Live storefront / pipeline proof shots | ✅ P01–P07 + O01–O04 (P08 at teardown) |
-| Maturity badge **reference (torn down)** | 🚧 after destroy (topic 14) |
+| Live storefront / pipeline proof shots | ✅ P01–P08 + O01–O04 |
+| Maturity badge **reference (torn down)** | ✅ after topic 14 destroy |
 
 ## Proof
 
@@ -101,7 +101,7 @@ Screenshots from the live `ref` window ([setup topic 13](docs/guides/setup/13-re
 
 ![Storefront checkout happy path](assets/images/proof-04-checkout.png)
 
-Remaining crops (P06, O01–O04) live under `assets/images/`. **P08** is captured in topic 14 after destroy.
+Remaining crops (P06, O01–O04, **P08**) live under `assets/images/` (including `proof-08-torn-down.png`).
 
 ## Scope and limits
 

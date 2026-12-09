@@ -169,12 +169,12 @@ grep -n 'maturity\|torn down\|Proof' README.md | head
 | Field | Value |
 |-------|--------|
 | Milestone | M6 — Clean teardown |
-| Destroy path | ☐ local · ☐ GHA destroy.yml |
-| Orphan audit | ☐ clean · ☐ leftovers documented: ___ |
-| P08 | ☐ Done |
-| README maturity | ☐ **reference (torn down)** |
-| Result | ☐ PASS · ☐ FAIL |
-| Signed by / UTC | |
+| Destroy path | ☑ local · ☐ GHA destroy.yml |
+| Orphan audit | ☑ clean (ECR force-deleted after non-empty repo block; ALB/NAT/ECS/VPC gone) |
+| P08 | ☑ Done — `assets/images/proof-08-torn-down.png` |
+| README maturity | ☑ **reference (torn down)** |
+| Result | ☑ PASS |
+| Signed by / UTC | 2026-12-09 — operator + agent |
 
 ## Troubleshooting
 
@@ -218,4 +218,4 @@ Setup Phase B is complete when this topic is **Approved**. Next pack phase: **Ph
 | README maturity / P08 | instructions in guide (apply after live destroy) |
 
 **Missing authored files for topic 14: NONE**
-**Live destroy** is Phase C / operator execution — not run in this authoring step.
+Live destroy (local Path A) completed 2026-12-09: stack removed; ECR needed `--force` (module now sets `force_delete = true`). **P08** captured (empty ECS clusters, `eu-central-1`). Topic 14 **PASS**.

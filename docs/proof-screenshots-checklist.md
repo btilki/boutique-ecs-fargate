@@ -23,7 +23,7 @@ Suggested path: `assets/images/proof-NN-short-name.png`
 | P05 | Green GitHub Actions deploy (OIDC) **and** new task definition revision | First green OIDC deploy | `proof-05-deploy-revision.png` | ✅ |
 | P06 | ECR image with digest / immutable tag | Image pushed to ECR | `proof-06-ecr-digest.png` | ✅ |
 | P07 | ECS native blue/green (or traffic shift) for frontend | Blue/green run | `proof-07-blue-green.png` | ✅ |
-| P08 | Destroy success **or** empty cluster after teardown | Teardown done | `proof-08-torn-down.png` | ⬜ |
+| P08 | Destroy success **or** empty cluster after teardown | Teardown done | `proof-08-torn-down.png` | ✅ |
 
 ## README pick (5–6 of the core set)
 
