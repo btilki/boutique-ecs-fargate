@@ -1,0 +1,76 @@
+# Manual teardown of terraform/envs/ref via OIDC destroy role.
+# Requires confirm == destroy-ref. Prefer local destroy for first rebuild if Secrets are not set.
+name: destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type destroy-ref to tear down the ref environment"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-central-1
+  TF_VERSION: "1.9.8"
+
+jobs:
+  destroy-ref:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/envs/ref
+    steps:
+      - name: Confirm destroy intent
+        if: github.event.inputs.confirm != 'destroy-ref'
+        run: |
+          echo "Refusing destroy: confirm must be exactly 'destroy-ref' (got '${{ github.event.inputs.confirm }}')" >&2
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC destroy role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_GHA_DESTROY_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Write backend.hcl and terraform.tfvars
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+          TF_TFVARS: ${{ secrets.TF_TFVARS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${TF_STATE_BUCKET}" || -z "${TF_TFVARS}" ]]; then
+            echo "Missing secrets: TF_STATE_BUCKET, TF_TFVARS" >&2
+            exit 1
+          fi
+          cat > ../../backend.hcl <<EOF
+          bucket       = "${TF_STATE_BUCKET}"
+          key          = "envs/ref/terraform.tfstate"
+          region       = "eu-central-1"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+          printf '%s\n' "${TF_TFVARS}" > terraform.tfvars
+
+      - name: Terraform init
+        run: terraform init -backend-config=../../backend.hcl -input=false -reconfigure
+
+      - name: Terraform destroy
+        run: terraform destroy -auto-approve -input=false
+
+      - name: Post-destroy note
+        if: always()
+        run: |
+          echo "Run orphan audit from docs/runbooks/teardown.md"
+          echo "Capture P08 and mark README reference (torn down) per setup topic 14"

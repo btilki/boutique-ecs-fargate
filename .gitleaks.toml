@@ -1,0 +1,7 @@
+title = "boutique-ecs-fargate gitleaks config"
+
+[allowlist]
+paths = [
+  '''docs/guides/setup/''',
+  '''assets/images/''',
+]

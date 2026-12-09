@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (gitignored) and fill REQUIRED values.
+# cp terraform/envs/ref/terraform.tfvars.example terraform/envs/ref/terraform.tfvars
+
+name_prefix   = "boutique-ecs-fargate"
+vpc_cidr      = "10.40.0.0/16"
+github_org    = "<GITHUB_OWNER>"   # REQUIRED — your GitHub user or org
+github_repo   = "boutique-ecs-fargate"
+github_branch = "main"
+
+# Edge / TLS (topic 05)
+# Domain apex biroltilki.art is at Namecheap → Path B: leave route53_zone_id empty
+# and create ACM validation + storefront CNAMEs in Namecheap (see setup topic 05).
+hostname              = "boutique-ecs.biroltilki.art"
+route53_zone_id       = ""    # Namecheap / external DNS — not Route53 in-account
+enable_https_listener = false # Path B: flip to true only after ACM is Issued

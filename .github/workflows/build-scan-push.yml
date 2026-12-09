@@ -1,0 +1,157 @@
+# Build Online Boutique from GitHub release tag → Trivy → ECR (immutable tag + digest).
+# Google Artifact Registry anonymous pulls are denied; do not docker pull us-docker.pkg.dev.
+# Requires GitHub Actions variable AWS_ROLE_GHA_PUSH_ARN (terraform output gha_push_role_arn).
+name: build-scan-push
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_version:
+        description: "Online Boutique Git tag to build"
+        required: true
+        default: "v0.10.5"
+      redis_tag:
+        description: "Redis image tag (public.ecr.aws)"
+        required: true
+        default: "alpine"
+  push:
+    branches: [main]
+    paths:
+      - "services/images.yaml"
+      - ".github/workflows/build-scan-push.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-central-1
+  NAME_PREFIX: boutique-ecs-fargate
+  BOUTIQUE_GIT_URL: https://github.com/GoogleCloudPlatform/microservices-demo.git
+  PLATFORM: linux/amd64
+
+jobs:
+  build-scan-push:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: frontend
+            context: src/frontend
+          - service: productcatalog
+            context: src/productcatalogservice
+          - service: cart
+            context: src/cartservice/src
+          - service: checkout
+            context: src/checkoutservice
+          - service: redis-cart
+            context: redis
+          - service: currency
+            context: src/currencyservice
+          - service: recommendation
+            context: src/recommendationservice
+          - service: shipping
+            context: src/shippingservice
+          - service: ad
+            context: src/adservice
+          - service: payment
+            context: src/paymentservice
+          - service: email
+            context: src/emailservice
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_GHA_PUSH_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Resolve coordinates
+        id: coords
+        env:
+          SERVICE: ${{ matrix.service }}
+          CONTEXT: ${{ matrix.context }}
+          VERSION: ${{ github.event.inputs.upstream_version || 'v0.10.5' }}
+          REDIS_TAG: ${{ github.event.inputs.redis_tag || 'alpine' }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${SERVICE}" == "redis-cart" ]]; then
+            MODE=pull
+            SOURCE="public.ecr.aws/docker/library/redis:${REDIS_TAG}"
+            TAG="${REDIS_TAG}-${SHA:0:7}"
+          else
+            MODE=build
+            SOURCE=""
+            TAG="${VERSION}-${SHA:0:7}"
+          fi
+          DEST="${REGISTRY}/${NAME_PREFIX}/${SERVICE}:${TAG}"
+          {
+            echo "mode=${MODE}"
+            echo "source=${SOURCE}"
+            echo "context=${CONTEXT}"
+            echo "version=${VERSION}"
+            echo "dest=${DEST}"
+            echo "tag=${TAG}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout Online Boutique source
+        if: steps.coords.outputs.mode == 'build'
+        uses: actions/checkout@v4
+        with:
+          repository: GoogleCloudPlatform/microservices-demo
+          ref: ${{ steps.coords.outputs.version }}
+          path: upstream-boutique
+
+      - name: Build or pull image
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.coords.outputs.mode }}" == "pull" ]]; then
+            docker pull --platform "${PLATFORM}" "${{ steps.coords.outputs.source }}"
+            docker tag "${{ steps.coords.outputs.source }}" "${{ steps.coords.outputs.dest }}"
+          else
+            docker build --platform "${PLATFORM}" \
+              -t "${{ steps.coords.outputs.dest }}" \
+              "upstream-boutique/${{ steps.coords.outputs.context }}"
+          fi
+
+      - name: Trivy scan (fail on CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          image-ref: ${{ steps.coords.outputs.dest }}
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+          trivyignores: .github/trivy/upstream-mirror.trivyignore
+
+      - name: Push to ECR
+        id: push
+        run: |
+          set -euo pipefail
+          docker push "${{ steps.coords.outputs.dest }}"
+          DIGEST="$(aws ecr describe-images \
+            --repository-name "${NAME_PREFIX}/${{ matrix.service }}" \
+            --image-ids imageTag="${{ steps.coords.outputs.tag }}" \
+            --query 'imageDetails[0].imageDigest' --output text)"
+          echo "digest=${DIGEST}" >> "${GITHUB_OUTPUT}"
+          echo "::notice::${{ matrix.service }} @ ${DIGEST}"
+
+      - name: Write digest artifact
+        run: |
+          mkdir -p digests
+          echo "${{ steps.push.outputs.digest }}" > "digests/${{ matrix.service }}.digest"
+          echo "${{ steps.coords.outputs.dest }}@${{ steps.push.outputs.digest }}" > "digests/${{ matrix.service }}.ref"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.service }}
+          path: digests/

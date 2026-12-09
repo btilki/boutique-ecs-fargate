@@ -1,0 +1,45 @@
+graph TB
+  subgraph Internet
+    U[Users]
+    GHA[GitHub Actions]
+    GitRepo[(Git repository)]
+  end
+
+  subgraph AWS["AWS eu-central-1"]
+    ACM[ACM]
+    ECR[ECR]
+    SM[Secrets Manager / SSM]
+    CW[CloudWatch Logs / Metrics / Alarms]
+    TFSTATE[(S3 + DynamoDB state)]
+
+    subgraph VPC["VPC — 2 AZ"]
+      ALB[ALB public subnets]
+      NAT[NAT Gateway single]
+
+      subgraph ECS["ECS cluster — Fargate"]
+        FE[frontend]
+        PC[productcatalog]
+        CART[cart]
+        CO[checkout]
+        REDIS[redis-cart]
+        SC[Service Connect / Cloud Map]
+      end
+    end
+  end
+
+  U -->|HTTPS| ALB
+  ALB --> FE
+  FE --> SC
+  PC --> SC
+  CART --> SC
+  CO --> SC
+  REDIS --> SC
+  GHA -->|OIDC push| ECR
+  GHA -->|OIDC deploy| ECS
+  GHA --> GitRepo
+  FE --> CW
+  PC --> CW
+  CART --> CW
+  CO --> CW
+  ECS --> SM
+  ACM -.-> ALB

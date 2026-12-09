@@ -1,0 +1,44 @@
+---
+description: Human-in-the-loop conductor for the DevOps Project Prompt Set
+alwaysApply: true
+---
+
+# Prompt pack conductor
+
+Pack root (do **not** copy into this repo):
+
+`/Users/biroltilki/Documents/prompts/DevOps Project Prompt Set`
+
+Project state lives here: `project-context.md`, `status-ledger.md`.
+
+## Collaboration model
+
+- The agent **tracks order**, **reads** the next prompt file from the pack, and **runs that prompt’s job**.
+- The human does **not** need to paste prompts unless they want to.
+- The agent must **not** auto-chain gates. One prompt (or one setup/command cycle) → show result → wait for **Approved** (or corrections).
+- Before starting a gate, name in chat: **active prompt file**, **what it will produce**, **what it will not do**.
+- After **Approved**, update `status-ledger.md`, then state the **next** prompt name and wait for the human to say proceed (e.g. Approved / continue / next).
+
+## Series layout override
+
+When pack defaults disagree with Boutique siblings (e.g. flat `docs/setup/` vs `docs/guides/setup/`, root `ROADMAP.md`), follow `.cursor/rules/boutique-series-layout.mdc` and `project-context.md` Layout.
+
+## Order (PI → FC → PF)
+
+```
+pi-master-prompt (standing rules)
+  → pi-project-prompt          (project-context light gate)     [current until Approved]
+  → pi-repository-structure-prompt
+  → pi-architecture-prompt
+  → pi-project-planning-prompt
+  → pi-documentation-prompt
+  → pi-readme-prompt
+  → pi-setup-guide-prompt (A → B → C with fc-implementation Bootstrap → D READY)
+  → fc-implementation (Feature) + milestone reviews:
+       fc-testing → fc-security → fc-code-review → fc-documentation-review
+  → pf-operations-runbook → pf-release → pf-repository-quality
+```
+
+## Resume
+
+On a new session: read `status-ledger.md` first, then `project-context.md`, restate phase / last / next in three lines, continue **only** the next step.

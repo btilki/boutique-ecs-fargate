@@ -1,0 +1,135 @@
+# OIDC rolling deploy — register task definition revision + update ECS service.
+# Requires: AWS_ROLE_GHA_DEPLOY_ARN, optional image digests via workflow inputs.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service short name (frontend|productcatalog|cart|checkout|redis-cart|all)"
+        required: true
+        default: "frontend"
+      image_uri:
+        description: "Full image URI including tag or @sha256 (required unless service=all with prior pins)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-central-1
+  NAME_PREFIX: boutique-ecs-fargate
+  CLUSTER: boutique-ecs-fargate-ref
+
+jobs:
+  deploy-one:
+    if: github.event.inputs.service != 'all'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_GHA_DEPLOY_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy rolling update
+        env:
+          SERVICE_SHORT: ${{ github.event.inputs.service }}
+          IMAGE_URI: ${{ github.event.inputs.image_uri }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${IMAGE_URI}" ]]; then
+            echo "image_uri input is required for single-service deploy" >&2
+            exit 1
+          fi
+          SERVICE_NAME="${NAME_PREFIX}-${SERVICE_SHORT}"
+          TASK_FAMILY="${SERVICE_NAME}"
+          CONTAINER_NAME="${SERVICE_SHORT}"
+
+          echo "Deploying ${SERVICE_NAME} → ${IMAGE_URI}"
+          TASK_JSON=$(aws ecs describe-task-definition --task-definition "${TASK_FAMILY}" \
+            --query 'taskDefinition' --output json)
+
+          NEW_TASK=$(echo "${TASK_JSON}" | jq --arg IMAGE "${IMAGE_URI}" --arg NAME "${CONTAINER_NAME}" '
+            .containerDefinitions |= map(if .name == $NAME then .image = $IMAGE else . end)
+            | del(
+                .taskDefinitionArn, .revision, .status, .requiresAttributes,
+                .compatibilities, .registeredAt, .registeredBy
+              )
+          ')
+
+          NEW_ARN=$(aws ecs register-task-definition --cli-input-json "${NEW_TASK}" \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          echo "Registered ${NEW_ARN}"
+
+          aws ecs update-service \
+            --cluster "${CLUSTER}" \
+            --service "${SERVICE_NAME}" \
+            --task-definition "${NEW_ARN}" \
+            --force-new-deployment >/dev/null
+
+          echo "Waiting for service stability..."
+          aws ecs wait services-stable --cluster "${CLUSTER}" --services "${SERVICE_NAME}"
+          echo "Deploy stable: ${SERVICE_NAME}"
+
+  deploy-all:
+    if: github.event.inputs.service == 'all'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [frontend, productcatalog, cart, checkout, redis-cart]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_GHA_DEPLOY_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Resolve latest ECR image by push time
+        id: img
+        env:
+          SERVICE_SHORT: ${{ matrix.service }}
+        run: |
+          set -euo pipefail
+          REPO="${NAME_PREFIX}/${SERVICE_SHORT}"
+          DIGEST=$(aws ecr describe-images --repository-name "${REPO}" \
+            --query 'sort_by(imageDetails,& imagePushedAt)[-1].imageDigest' --output text)
+          REGISTRY=$(aws ecr describe-repositories --repository-names "${REPO}" \
+            --query 'repositories[0].repositoryUri' --output text | cut -d/ -f1)
+          echo "uri=${REGISTRY}/${REPO}@${DIGEST}" >> "${GITHUB_OUTPUT}"
+
+      - name: Deploy rolling update
+        env:
+          SERVICE_SHORT: ${{ matrix.service }}
+          IMAGE_URI: ${{ steps.img.outputs.uri }}
+        run: |
+          set -euo pipefail
+          SERVICE_NAME="${NAME_PREFIX}-${SERVICE_SHORT}"
+          TASK_FAMILY="${SERVICE_NAME}"
+          CONTAINER_NAME="${SERVICE_SHORT}"
+
+          TASK_JSON=$(aws ecs describe-task-definition --task-definition "${TASK_FAMILY}" \
+            --query 'taskDefinition' --output json)
+          NEW_TASK=$(echo "${TASK_JSON}" | jq --arg IMAGE "${IMAGE_URI}" --arg NAME "${CONTAINER_NAME}" '
+            .containerDefinitions |= map(if .name == $NAME then .image = $IMAGE else . end)
+            | del(
+                .taskDefinitionArn, .revision, .status, .requiresAttributes,
+                .compatibilities, .registeredAt, .registeredBy
+              )
+          ')
+          NEW_ARN=$(aws ecs register-task-definition --cli-input-json "${NEW_TASK}" \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          aws ecs update-service \
+            --cluster "${CLUSTER}" \
+            --service "${SERVICE_NAME}" \
+            --task-definition "${NEW_ARN}" \
+            --force-new-deployment >/dev/null
+          aws ecs wait services-stable --cluster "${CLUSTER}" --services "${SERVICE_NAME}"
+          echo "Deploy stable: ${SERVICE_NAME} @ ${IMAGE_URI}"

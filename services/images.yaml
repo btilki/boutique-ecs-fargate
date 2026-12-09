@@ -1,0 +1,52 @@
+# Image pins for Boutique path (v0.10.5 built from GitHub → ECR).
+# Topic 08 adds Trivy + digest discipline in Actions.
+#
+# Verify tags/digests before apply — do not invent digests.
+
+registry_mode: ecr_bootstrap
+
+images:
+  frontend:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/frontend
+    tag: "v0.10.5-src"
+    digest: "sha256:93def7cfbbf22320b3a46f5f237ccbc9910e1088b2ebcb112683392cf1f411f1"
+  productcatalog:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/productcatalog
+    tag: "v0.10.5-src"
+    digest: "sha256:7e26a6a5b132870d2085c18cd5e44a24b460a81ed0f1ccd6a96dbc6e23053f1e"
+  cart:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/cart
+    tag: "v0.10.5-src"
+    digest: "sha256:d05ee223ac6845cce93dec08a42da5165555f0f9fa36280509c67310c13fce88"
+  checkout:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/checkout
+    tag: "v0.10.5-src"
+    digest: "sha256:3da73b967a4879048c694688b70e147b0145d4c4f01e17f52ada1da48f4b4ee5"
+  redis-cart:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/redis-cart
+    tag: "v0.10.5-src"
+    digest: "sha256:7c373f2f98b644b5df8daca2b21c9b771b944a692962027666a10f2f967dfe4f"
+  currency:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/currency
+    tag: "v0.10.5-src"
+    digest: "sha256:9ed9dd057e743b5a2ede173da887cd7e21338cb64a8e8ef1075731d2a2f0ff03"
+  recommendation:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/recommendation
+    tag: "v0.10.5-src"
+    digest: "sha256:383c9f8d6698d2be9706440ddd5507fdcf8ae97695db9e9aee21fa3771af505d"
+  shipping:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/shipping
+    tag: "v0.10.5-src"
+    digest: "sha256:4b613fc5fc1821396259459e659dd15ed95befc69e3dbb9e3c3f284fa1e11d2a"
+  ad:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/ad
+    tag: "v0.10.5-src"
+    digest: "sha256:3c6518b8187ef0fd0cc49b5322983e36c20004cd65f517beadadf6883a8137bb"
+  payment:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/payment
+    tag: "v0.10.5-src"
+    digest: "sha256:c2c97cfa2e2e27f437259f5f85830c1f3b81e1adbbbdc4ecf7d2051c7bfda814"
+  email:
+    repository: 868480224481.dkr.ecr.eu-central-1.amazonaws.com/boutique-ecs-fargate/email
+    tag: "v0.10.5-src"
+    digest: "sha256:c1de03f07b3e8724096b2e14142af2b2864a387de3fb29a08b50dc87946335f2"

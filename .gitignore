@@ -1,16 +1,46 @@
+# Local / editor
 .DS_Store
-*.pem
-*.key
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets & credentials — never commit
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+credentials
+credentials.json
+secrets/
+backend.hcl
+**/terraform.tfvars
+!**/terraform.tfvars.example
+
+# Terraform
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 crash.log
+crash.*.log
 override.tf
 override.tf.json
 *_override.tf
-.idea/
-.vscode/
+*_override.tf.json
+*.tfplan
+
+# Python / node accidental local tooling
+__pycache__/
 node_modules/
+.venv/
+
+# Logs / coverage
+coverage/
+*.log
+
+# Pack working files (optional local-only; remove these lines if you want them in Git)
+# project-context.md
+# status-ledger.md
+tfplan

@@ -1,73 +1,150 @@
 # boutique-ecs-fargate
 
-AWS-native **ECS Fargate** platform reference for Google Online Boutique: Terraform, Service Connect, ALB, ECR, GitHub Actions OIDC, Trivy, rolling + blue/green, CloudWatch.
+[![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.9-purple.svg)](https://www.terraform.io/)
+[![ECS](https://img.shields.io/badge/ECS-Fargate-FF9900.svg)](https://aws.amazon.com/ecs/)
+[![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](https://docs.github.com/actions)
+[![Service Connect](https://img.shields.io/badge/discovery-Service%20Connect-232F3E.svg)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html)
+[![Maturity](https://img.shields.io/badge/maturity-reference-blue.svg)](docs/architecture.md)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-This repo completes the Boutique multi-cloud series (GKE SRE / AKS DevSecOps / EKS GitOps) with the missing **ECS** column. **No Kubernetes.**
+## What this is
 
-> Status: scaffold + prompt pack. Infrastructure and live proof are not applied yet.
+This repository is a platform engineering **reference** for running [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo) on **Amazon ECS Fargate**. It shows an AWS-native path: Terraform for the foundation, ECR for images, Service Connect for discovery, and GitHub Actions with OIDC for build, scan, and **deploy**.
+
+On Kubernetes you can keep Git as the only apply authority (see [boutique-eks-gitops](https://github.com/btilki/boutique-eks-gitops), where **CI never deploys**). ECS usually works the other way: push an image, register a task definition revision, update the service. This project follows that model on purpose and documents the contrast in [ADR-0002](docs/adr/0002-ci-deploys-unlike-eks-gitops.md).
+
+Hard rules: **no Kubernetes**, Fargate only ([ADR-0001](docs/adr/0001-fargate-not-ec2.md)), Service Connect for east-west traffic ([ADR-0003](docs/adr/0003-service-connect.md)), rolling updates by default with **native blue/green** on frontend ([ADR-0004](docs/adr/0004-blue-green-native-vs-codedeploy.md)).
+
+Target maturity: **reference (lived, then torn down)** — short live window, proof screenshots, then destroy. Rebuild path: [`docs/guides/setup/`](docs/guides/setup/) (topics 01–14).
 
 ## Where to start
 
-1. Open this folder in Cursor (`File → Open Folder`).
-2. Read [AGENTS.md](AGENTS.md) and [prompts/USAGE-GUIDE.md](prompts/USAGE-GUIDE.md).
-3. Turkish walkthrough: [docs/prompt-kullanim-rehberi.md](docs/prompt-kullanim-rehberi.md).
-4. Start the pack with `prompts/pi/pi-master-prompt.md`, then confirm `prompts/project-context.md`.
-5. Capture proof with [docs/ekran-goruntusu-kontrol-listesi.md](docs/ekran-goruntusu-kontrol-listesi.md) before any teardown.
+| I want to… | Read |
+|------------|------|
+| Understand the project in ~10 minutes | This README → [architecture](docs/architecture.md) → [ADR-0002](docs/adr/0002-ci-deploys-unlike-eks-gitops.md) → [Proof](#proof) |
+| Review design and controls | [architecture](docs/architecture.md) · [security](docs/security.md) · [deployment](docs/guides/deployment.md) · [ADRs](docs/adr/) |
+| Rebuild or operate | [getting-started](docs/guides/getting-started.md) · [setup](docs/guides/setup/) · [runbooks](docs/runbooks/) |
 
-Proposal (design thesis): [docs/ecs-proje-onerisi.md](docs/ecs-proje-onerisi.md).
+Pillars and guides: [architecture](docs/architecture.md) · [security](docs/security.md) · [operations](docs/operations.md) · [getting-started](docs/guides/getting-started.md) · [deployment](docs/guides/deployment.md) · [implementation plan](docs/guides/implementation-plan.md) · [setup/](docs/guides/setup/) · [runbooks/](docs/runbooks/README.md) · [adr/](docs/adr/README.md) · [docs index](docs/README.md).
 
-## Thesis (hard rules)
-
-- Compute: **ECS Fargate** only (no EC2 launch type).
-- Discovery: **Service Connect**.
-- CI: **GitHub Actions + OIDC** — CI **does** deploy (conscious contrast with boutique-eks-gitops).
-- Default deploy: rolling; selected service(s): blue/green.
-- Short live window → screenshots → `terraform destroy`.
-
-## Phases (proposal roadmap)
-
-| Phase | Outcome |
-|-------|---------|
-| 0 — Decisions | ADRs, cost ceiling, teardown rule |
-| 1 — Skeleton | VPC, ALB, ECS cluster, OIDC, ECR, hello service |
-| 2 — Boutique core | frontend + productcatalog + cart + checkout + redis-cart + Service Connect |
-| 3 — CI/CD | build-scan-push + deploy OIDC |
-| 4 — Blue/green | frontend (or one SC service) + rollback proof |
-| 5 — Observability | Container Insights, alarms, dashboard |
-| 6 — Harden | Checkov, SG review, Spot/log retention, cost note |
-| 7 — Close | Proof set, teardown, “reference (torn down)” |
-
-## Folder map
+## Repo map
 
 ```text
 boutique-ecs-fargate/
-├── AGENTS.md                 # Cursor standing context for this folder
-├── README.md
-├── docs/
-│   ├── ecs-proje-onerisi.md
-│   ├── prompt-kullanim-rehberi.md
-│   └── ekran-goruntusu-kontrol-listesi.md
-├── prompts/                  # Adapted DevOps prompt pack (PI → FC → PF)
-│   ├── README.md
-│   ├── USAGE-GUIDE.md
-│   ├── ADAPTATIONS.md
-│   ├── project-context.md
-│   ├── status-ledger.md
-│   ├── pi/  fc/  pf/
-├── screenshots/              # Proof images (fill before teardown)
-└── (terraform/, .github/, … appear via PI Structure + Setup)
+├── terraform/          # VPC, ECS, ECR, ALB, OIDC, secrets modules + envs/ref
+├── services/           # Boutique image pins + task/service inputs (not Helm/GitOps)
+├── docs/               # Pillars, guides, setup 01–14, runbooks, ADRs
+├── assets/images/      # Architecture + proof screenshots
+├── .github/workflows/  # terraform CI, build-scan-push, deploy, destroy
+├── scripts/            # Small helpers (no bypass of setup)
+├── tests/              # Validate / policy wrappers
+└── examples/           # Minimal samples
 ```
 
-## Tech stack (target)
+## Architecture at a glance
 
-| Layer | Choice |
-|-------|--------|
-| Cloud | AWS `eu-central-1` |
-| Compute | ECS Fargate |
-| IaC | Terraform |
-| CI | GitHub Actions + OIDC |
-| Registry | ECR |
-| Edge | ALB + ACM |
-| Observability | CloudWatch |
+Single AWS account and region (`eu-central-1`), one environment named `ref`. Users hit an ALB with ACM. Frontend runs on Fargate in private subnets; productcatalog, cart, checkout, and redis-cart use **Service Connect**. GitHub Actions assumes AWS roles over OIDC to push to ECR and to deploy new task definition revisions.
 
-No secrets or account IDs belong in this repository.
+More detail: [architecture](docs/architecture.md).
+
+![Architecture overview — ALB, ECS Fargate, Service Connect, ECR, OIDC](assets/images/architecture-overview.png)
+
+```mermaid
+flowchart LR
+  Users((Users)) -->|HTTPS ACM+ALB| FE[frontend]
+  FE --> SC[Service Connect]
+  SC --> Core[catalog / cart / checkout / redis-cart]
+  GHA[GitHub Actions] -->|OIDC push| ECR[ECR]
+  GHA -->|OIDC deploy| ECS[ECS services]
+```
+
+## Features
+
+| Capability | Status |
+|------------|--------|
+| Architecture + ADRs (Fargate, CI deploy, Service Connect, blue/green) | ✅ |
+| Architecture proof diagram (P01) | ✅ |
+| Terraform modules + `envs/ref` | 🚧 |
+| Boutique core on Fargate + Service Connect | 🚧 |
+| GHA build-scan-push + OIDC deploy | 🚧 |
+| Frontend native blue/green | 🚧 |
+| CloudWatch baseline + teardown | 🚧 |
+| Setup topics 01–14 | ✅ authored (Phase B) |
+| Live storefront / pipeline proof shots | 🚧 Phase C captures |
+| Maturity badge **reference (torn down)** | 🚧 after live destroy (topic 14) |
+
+## Proof
+
+Capture during the live window ([setup topic 13](docs/guides/setup/13-readiness-proof.md)). Prefer README picks **P01, P02, P03, P05, P07** (+ **P04** or **P08**). Full list: [`docs/proof-screenshots-checklist.md`](docs/proof-screenshots-checklist.md). After teardown these images are historical evidence, not a live demo.
+
+**Architecture (P01)** — ALB → Fargate → Service Connect → ECR / Secrets / CloudWatch:
+
+![Architecture overview — ALB, ECS Fargate, Service Connect, ECR, OIDC](assets/images/architecture-overview.png)
+
+**HTTPS storefront (P02)** — public `https://…` returns 200 → `assets/images/proof-02-https-storefront.png` _(add after first HTTPS 200)_
+
+**Service Connect (P03)** — core ECS services + discovery → `assets/images/proof-03-ecs-service-connect.png` _(add when SC is wired)_
+
+**OIDC deploy (P05)** — green Actions deploy + new task definition revision → `assets/images/proof-05-deploy-revision.png` _(add after first green deploy)_
+
+**Blue/green (P07)** — frontend progressive delivery → `assets/images/proof-07-blue-green.png` _(add after topic 10 proof)_
+
+Optional README picks: **P04** checkout (`proof-04-checkout.png`), **P08** torn-down (`proof-08-torn-down.png`, topic 14). Extra crops may live under `assets/images/setup/`.
+
+## Scope and limits
+
+- One account, one region, one `ref` environment — not multi-region HA, not an always-on demo.
+- Core Boutique path first (frontend + productcatalog + cart + checkout + redis-cart). Full eleven services are optional later.
+- No Kubernetes, no Argo CD, no Kyverno. CI **does** deploy here; that is intentional vs the EKS GitOps sibling.
+- Storefront: `https://boutique-ecs.biroltilki.art` (Namecheap DNS). Cost ceiling, cosign, and NAT vs endpoints remain open in project context.
+
+Rebuild through [`docs/guides/setup/`](docs/guides/setup/) after Setup Phase A freezes the topic catalog. Do not treat this README as a bootstrap script.
+
+## Tech stack
+
+| Area | Tools used in this repo |
+|------|-------------------------|
+| Cloud | AWS `eu-central-1` · Terraform ≥ 1.9 · ECS Fargate |
+| Delivery | GitHub Actions · OIDC · ECR · Trivy · rolling + native blue/green |
+| Discovery / edge | Service Connect · Cloud Map · ALB · ACM |
+| Secrets / policy | Secrets Manager / SSM · IAM roles · Checkov/tfsec in CI |
+| Observability | CloudWatch Logs · Container Insights · alarms |
+
+Security notes: [security](docs/security.md). Day-2: [operations](docs/operations.md).
+
+## Prerequisites
+
+- AWS account with rights for VPC, ECS, ECR, ALB, ACM, IAM OIDC
+- Terraform ≥ 1.9, AWS CLI, Docker (pins in setup topic 01 when published)
+- GitHub repository for Actions
+
+Start at setup topic **01** once the catalog exists: [`docs/guides/setup/`](docs/guides/setup/) (Phase A freezes names).
+
+## Quick start
+
+1. Read [getting-started](docs/guides/getting-started.md).
+2. Follow ordered topics under [`docs/guides/setup/`](docs/guides/setup/) (01 → 14 after Setup A/B).
+3. Deploy path: [deployment](docs/guides/deployment.md).
+4. Tear down with the destroy workflow / teardown runbook when proof is done.
+
+Do not `terraform apply` from this README alone.
+
+## Docs map
+
+| Doc | Job |
+|-----|-----|
+| [docs/README.md](docs/README.md) | Documentation catalog |
+| [architecture](docs/architecture.md) | System map |
+| [implementation plan](docs/guides/implementation-plan.md) | Phases + inventory |
+| [traceability](docs/traceability.md) | FR/NFR → artifacts |
+| [setup/](docs/guides/setup/) | Rebuild ledger (Setup Guide owns bodies) |
+
+## License · Related
+
+Apache 2.0 — see [`LICENSE`](LICENSE) (added with repo foundation).
+
+Sister Boutique references:
+
+- [boutique-eks-gitops](https://github.com/btilki/boutique-eks-gitops) — EKS · GitOps · CI never deploys
+- [boutique-aks-devsecops](https://github.com/btilki/boutique-aks-devsecops) — AKS · DevSecOps
+- [boutique-gke-sre](https://github.com/btilki/boutique-gke-sre) — GKE · SRE

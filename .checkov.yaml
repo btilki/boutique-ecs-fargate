@@ -1,0 +1,13 @@
+# Checkov config for boutique-ecs-fargate (topic 12).
+# Prefer fixing findings over skips. Document every skip with a reason.
+
+compact: true
+framework:
+  - terraform
+directory:
+  - terraform
+skip-check:
+  # Destroy role intentionally wide for full-stack terraform destroy (topic 14); mitigated by manual confirm + OIDC pin.
+  - CKV_AWS_62
+  - CKV_AWS_63
+soft-fail: false

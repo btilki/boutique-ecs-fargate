@@ -1,0 +1,233 @@
+# Architecture
+
+## Context and goals
+
+This repository is a **reference** for running [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo) on **Amazon ECS Fargate** in `eu-central-1`.
+
+Hard rules from project context:
+
+- **No Kubernetes.** No EKS, Argo CD, Helm GitOps, or Kyverno.
+- **AWS-native delivery.** Git and CI produce images and task definition revisions; ECS services are updated through the AWS API (rolling by default; selected blue/green).
+- **CI does deploy** via GitHub Actions OIDC — the deliberate opposite of [boutique-eks-gitops](https://github.com/btilki/boutique-eks-gitops), where CI never deploys ([ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md)).
+
+Maturity: **reference (lived, then torn down)**. Proof screenshots and ADRs remain after destroy.
+
+## Requirements trace
+
+| ID | Requirement | Architecture implication |
+|----|-------------|--------------------------|
+| FR-01 | Core Boutique path on Fargate behind ALB HTTPS | Public ALB + ACM; private Fargate tasks; core services in `services/` |
+| FR-02 | Service Connect for discovery (gRPC-capable) | Cloud Map namespace + Service Connect on ECS services ([ADR-0003](adr/0003-service-connect.md)) |
+| FR-03 | Build, scan, push with digest / immutable tags | ECR + Trivy in CI; pins in `services/` (e.g. `images.yaml`) |
+| FR-04 | OIDC deploy → new task definition → service update | Deploy workflow assumes IAM role; registers revision; updates services |
+| FR-05 | Native blue/green on frontend (at least) | ECS native blue/green; CodeDeploy only as documented alternative ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)) |
+| FR-06 | Service Auto Scaling (CPU + ALB RequestCount) | Scaling policies on selected services |
+| FR-07 | CloudWatch logs, Container Insights, 3–5 alarms | Log groups per service; metric alarms; optional ADOT/X-Ray later |
+| FR-08 | Manual destroy; mark reference (torn down) | Destroy workflow + teardown runbook |
+| FR-09 | Optional remaining Boutique services | Same patterns under `services/`; not required for MVP core path |
+| FR-10 | Optional tracing / ElastiCache | Feature phase; Phase 1 redis-cart stays an ECS task |
+
+| NFR | Implication |
+|-----|-------------|
+| Security | Split execution vs task roles; tight SGs; OIDC repo/branch pin; Checkov/tfsec; no secrets in Git |
+| Observability | CloudWatch-first; light browse availability note; deep SRE stays in boutique-gke-sre |
+| Maintainability | Modular Terraform; series docs spine; ADRs for platform choices |
+| Cost | Small tasks, desiredCount=1, short live window, single NAT (or later endpoint experiment), then destroy |
+| Availability | Multi-AZ ALB; private tasks; not multi-region |
+
+## Constraints and assumptions
+
+| Type | Statement | Validate early |
+|------|-----------|----------------|
+| Constraint | Fargate only — no EC2 launch type ([ADR-0001](adr/0001-fargate-not-ec2.md)) | Cluster/capacity provider config |
+| Constraint | CI deploys with OIDC ([ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md)) | Deploy workflow + trust policy |
+| Constraint | Single region `eu-central-1`, single env `ref` | Terraform `envs/ref` |
+| Constraint | Prefer native blue/green over CodeDeploy ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)) | Frontend service deployment controller |
+| Assumption | AWS account can create VPC, ECS, ECR, ALB, ACM, IAM OIDC | Prerequisites setup topic |
+| Assumption | Storefront `boutique-ecs.biroltilki.art`; Namecheap DNS + ACM DNS validation (Path B) | setup topic 05 |
+| Assumption | Upstream Boutique images run on Fargate (non-root / RO FS best-effort) | First core deploy |
+
+## High-level layers
+
+| Layer | Responsibility | Primary path |
+|-------|----------------|--------------|
+| Infra | VPC, ALB, ECS cluster, ECR, IAM OIDC, secrets wiring | `terraform/` |
+| Platform (ECS-native) | Service Connect, task roles, autoscaling, alarm stubs | `terraform/modules/*`, service settings |
+| Apps | Image pins, task/service inputs for Boutique | `services/` |
+| Observability | Logs, Container Insights, alarms (+ optional tracing) | Terraform + CloudWatch |
+| CI | Lint/plan, build-scan-push, deploy, destroy | `.github/workflows/` |
+
+## Component diagram
+
+Alt text: Users reach an internet-facing ALB with ACM. The ALB targets the frontend Fargate service in private subnets. Backend Boutique services and redis-cart talk over ECS Service Connect. GitHub Actions authenticates with OIDC to push images to ECR and to register task definition revisions / update services. Secrets come from Secrets Manager or SSM into task definitions. Telemetry goes to CloudWatch.
+
+```mermaid
+graph TB
+  subgraph Internet
+    U[Users]
+    GHA[GitHub Actions]
+    GitRepo[(Git repository)]
+  end
+
+  subgraph AWS["AWS eu-central-1"]
+    ACM[ACM]
+    ECR[ECR]
+    SM[Secrets Manager / SSM]
+    CW[CloudWatch Logs / Metrics / Alarms]
+    TFSTATE[(S3 + DynamoDB state)]
+
+    subgraph VPC["VPC — 2 AZ"]
+      ALB[ALB public subnets]
+      NAT[NAT Gateway single]
+
+      subgraph ECS["ECS cluster — Fargate"]
+        FE[frontend]
+        PC[productcatalog]
+        CART[cart]
+        CO[checkout]
+        REDIS[redis-cart]
+        SC[Service Connect / Cloud Map]
+      end
+    end
+  end
+
+  U -->|HTTPS| ALB
+  ALB --> FE
+  FE --> SC
+  PC --> SC
+  CART --> SC
+  CO --> SC
+  REDIS --> SC
+  GHA -->|OIDC push| ECR
+  GHA -->|OIDC deploy| ECS
+  GHA --> GitRepo
+  FE --> CW
+  PC --> CW
+  CART --> CW
+  CO --> CW
+  ECS --> SM
+  ACM -.-> ALB
+```
+
+Proof **P01:** [`assets/images/architecture-overview.png`](../assets/images/architecture-overview.png) (rendered from the Mermaid above; source also at `assets/images/architecture-overview.mmd`).
+
+## Key flows
+
+### Request path
+
+1. Client hits `https://boutique-ecs.biroltilki.art`.
+2. ALB terminates TLS (ACM); HTTP redirects to HTTPS.
+3. Target group forwards to healthy **frontend** tasks.
+4. Frontend calls backend services over **Service Connect** (gRPC where Boutique uses gRPC).
+5. Cart uses **redis-cart** (ECS task in Phase 1).
+
+### Deploy path (not GitOps)
+
+1. Change lands on the watched branch (app and/or service pins).
+2. `build-scan-push`: build or retag → Trivy → push to ECR (digest + immutable tag).
+3. `deploy` (OIDC): register new task definition revision → update ECS service (rolling) or run **native blue/green** for frontend.
+4. Wait for stability / health; fail the job if the service does not become healthy.
+5. Contrast: in boutique-eks-gitops, CI only opens digest MRs; Argo CD syncs. Here the pipeline **is** the deploy path ([ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md)).
+
+### Secrets
+
+- Secrets live in **Secrets Manager** and/or **SSM SecureString**.
+- Task definitions reference secrets by ARN/parameter name.
+- **Never** commit secret values to Git. CI receives AWS credentials only via OIDC.
+
+### Telemetry
+
+- Application and agent logs → CloudWatch log groups (per service).
+- Container Insights for CPU/memory and task-level views.
+- Alarms on 5xx, unhealthy targets, CPU/memory, ALB latency.
+- Optional later: ADOT sidecar or X-Ray on frontend + one or two backends (FR-10).
+
+## Network and trust boundaries
+
+| Boundary | Design |
+|----------|--------|
+| Edge | ALB in public subnets; only 443/80 from the internet |
+| Workloads | Fargate tasks in private subnets; outbound via single NAT (default) |
+| East-west | Service Connect ports between services; no public exposure of backends |
+| ALB → app | Security group: ALB → frontend only |
+| AWS API | Humans and CI use IAM; CI role trust pinned to GitHub repo + branch |
+| Data plane secrets | Injected at task start; not baked into images |
+
+CIDRs are not fixed in this document; they belong in Terraform variables and setup topics.
+
+## Failure scenarios
+
+| # | Failure | Detection | Recovery |
+|---|---------|-----------|----------|
+| 1 | Bad frontend revision | ALB unhealthy hosts / failed blue/green | Stop deploy; roll back to previous task definition revision; runbook |
+| 2 | Backend or redis-cart down | Service unhealthy; checkout/cart errors in logs | Restart/redeploy service; scale or replace task; check Service Connect |
+| 3 | Deploy IAM / OIDC misconfig | Deploy workflow fails AssumeRole | Fix trust (repo/branch); least-privilege deploy role |
+| 4 | NAT or subnet exhaustion / AZ issue | Task placement failures; alarm on running count | Check capacity/AZ; restore networking; keep desiredCount small to limit blast radius |
+| 5 | Image scan gate blocks push | Trivy/Checkov fails in CI | Fix findings or explicitly waive with documented risk (no silent bypass) |
+
+## Observability approach
+
+CloudWatch is the primary signal plane (ECS-native and cost-aware for a short-lived reference):
+
+- Logs: one log group pattern per service.
+- Metrics: Container Insights + ALB metrics.
+- Alarms: small set (3–5) covering availability and saturation.
+- Dashboards: one simple ops view.
+- Tracing: optional (FR-10), not required for the core reference.
+- SLO depth: light browse availability note; full SRE catalog stays in boutique-gke-sre.
+
+## Cost drivers
+
+Order-of-magnitude drivers (exact € TBD in open questions):
+
+- ALB hours
+- Fargate vCPU/GB-hours (keep 0.25–0.5 vCPU, desiredCount=1)
+- NAT Gateway hours + data
+- CloudWatch log ingest/retention (7 days)
+- Optional: Fargate Spot for stateless services
+
+Control: short live window → proof screenshots → **destroy** workflow.
+
+## Tradeoffs
+
+1. **Fargate vs EC2 launch type** — less node ops, easier teardown; less control over instance shape ([ADR-0001](adr/0001-fargate-not-ec2.md)).
+2. **CI deploy vs GitOps** — matches common ECS AWS-native delivery; loses “Git is sole apply authority” — documented vs EKS sibling ([ADR-0002](adr/0002-ci-deploys-unlike-eks-gitops.md)).
+3. **Service Connect vs mesh/K8s Services** — enough for Boutique gRPC discovery without a control plane ([ADR-0003](adr/0003-service-connect.md)).
+4. **Native blue/green vs CodeDeploy** — aligns with current ECS direction; CodeDeploy kept as ADR alternative for environments that standardize on it ([ADR-0004](adr/0004-blue-green-native-vs-codedeploy.md)).
+5. **redis-cart on ECS vs ElastiCache** — cheaper for Phase 1; managed cache deferred (FR-10).
+
+## Component → path → setup placeholder
+
+| Component | Repo path | Setup placeholder |
+|-----------|-----------|-------------------|
+| VPC / subnets / NAT | `terraform/modules/vpc`, `terraform/envs/ref` | `TBD-setup-NN` |
+| ALB + ACM listener | `terraform/modules/alb` | `TBD-setup-NN` |
+| ECS cluster | `terraform/modules/ecs_cluster` | `TBD-setup-NN` |
+| ECS services / SC / scaling | `terraform/modules/ecs_service`, `services/` | `TBD-setup-NN` |
+| ECR | `terraform/modules/ecr` | `TBD-setup-NN` |
+| GitHub OIDC IAM | `terraform/modules/iam_github_oidc` | `TBD-setup-NN` |
+| Secrets wiring | `terraform/modules/secrets` | `TBD-setup-NN` |
+| Image pins / task inputs | `services/` | `TBD-setup-NN` |
+| CI workflows | `.github/workflows/` | `TBD-setup-NN` |
+| Observability alarms | Terraform + CloudWatch | `TBD-setup-NN` |
+| Teardown | destroy workflow + `docs/runbooks/` | `TBD-setup-NN` |
+
+Planning assigns real setup topic IDs; Setup Phase A freezes them.
+
+## Related Boutique series
+
+| Repo | Delivery model |
+|------|----------------|
+| boutique-gke-sre | GKE + SRE |
+| boutique-aks-devsecops | AKS + DevSecOps |
+| boutique-eks-gitops | EKS + GitOps (CI never deploys) |
+| **boutique-ecs-fargate** | ECS Fargate + Service Connect + CI deploy |
+
+## Open questions (architecture)
+
+Carried from project context — do not invent answers here:
+
+- Monthly cost ceiling (€) for the live window
+- Cosign required vs optional
+- MVP = core 5+redis vs full 11 services
+- NAT Gateway vs VPC endpoints as Phase 1 default
